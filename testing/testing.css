@@ -21,3 +21,24 @@ section {
 #outside-img:active {
     transform: scale(0.95);
 }
+
+ ul.navbar {
+            list-style: none;
+            display: flex;
+            justify-content: space-around;
+            padding: 0;
+    }
+
+
+    .navbar a.button {
+            background-color: rgb(7, 66, 7);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+    }
+
+    .navbar a.button:hover {
+            background-color: rgb(5, 45, 5);
+    }
