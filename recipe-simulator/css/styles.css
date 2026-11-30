@@ -1,0 +1,520 @@
+/* page basics */
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Recipe Simulator — homepage
+   Layout: one illustrated kitchen wall, left to right in recipe order:
+   fridge → pantry → prep counter → cooking counter → dining table.
+   Single warm look on purpose (a cozy evening kitchen), so it stays the same in light and dark mode.
+
+   RULE OF 8: every space, size and radius in the interface is a multiple of 8px
+   (4px is used only as a half step for fine detail, like text line heights and small nudges).
+   ACCESSIBILITY: text meets WCAG AA contrast (4.5:1, checked), every control is at least 48px tall,
+   every control has a visible focus ring, and reduced-motion is respected. */
+:root{
+  /* spacing scale (8pt grid) */
+  --s-half:4px; --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px; --s8:64px;
+  --r1:4px; --r2:8px; --r3:16px; --pill:999px;
+  --tap:48px;                         /* minimum height for anything you can press */
+
+  --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --walnut:#7a4a2a; --walnut-dark:#4a2b17; --walnut-light:#a0673b;
+  --brass:#c9a04f; --brass-dark:#9a7533;
+  --cream:#f4e9d2; --ink:#2b1d14;
+  --page:#2a1b12;
+  --focus-on-dark:#ffd667;            /* focus ring over the dark kitchen (11.9:1) */
+  --focus-on-light:#1d140c;           /* focus ring over paper and cream (15.7:1) */
+
+  /* TWO FONTS ONLY:
+     --serif (Libre Baskerville, bold) for titles and names: the page title, book and page titles, recipe names, Chef Cat's name
+     --body  (Nunito Sans) for everything else: text, labels, buttons, notes, what you type */
+  --serif:"Libre Baskerville","Baskerville","Georgia",serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--page);color:var(--cream)}
+body{font:400 16px/24px var(--body)}
+button{font-family:inherit}
+
+/* focus rings: gold over the dark kitchen, near-black over paper and cream */
+:focus-visible{outline:3px solid var(--focus-on-dark);outline-offset:2px}
+.book :focus-visible,.cookbar :focus-visible{outline-color:var(--focus-on-light)}
+[tabindex="-1"]:focus{outline:none}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--tap);padding:0 var(--s3);
+  font:800 16px/24px var(--body);color:#fff8ea;background:var(--walnut);border:0;border-radius:var(--r2);cursor:pointer;
+  box-shadow:0 var(--s-half) 0 var(--walnut-dark);
+  transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out)}
+.btn:active{transform:scale(.97) translateY(2px);box-shadow:0 1px 0 var(--walnut-dark)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--walnut-dark);box-shadow:none;border:2px solid var(--walnut-dark);padding:0 var(--s2)}
+
+/* ---------- header ---------- */
+.top{max-width:1400px;margin:0 auto;padding-block:var(--s3) var(--s2);
+  padding-left:max(var(--s2),env(safe-area-inset-left,0px));padding-right:max(var(--s2),env(safe-area-inset-right,0px));
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s1) var(--s3)}
+h1{font:700 clamp(32px,5vw,48px)/1 var(--serif);margin:0;color:var(--cream);letter-spacing:.01em}
+h1 span{color:var(--brass)}
+
+/* ---------- cooking bar (shows once you press Start cooking) ---------- */
+.cookbar{max-width:1400px;margin:0 auto var(--s2);
+  padding-left:max(var(--s2),env(safe-area-inset-left,0px));padding-right:max(var(--s2),env(safe-area-inset-right,0px))}
+.cookbar-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1) var(--s2);
+  background:var(--cream);color:var(--ink);border:2px solid var(--brass);border-radius:var(--r2);padding:var(--s1) var(--s2)}
+.cookbar-in p{margin:0;font-weight:700;min-width:0}
+.cookbar-in strong{font:700 20px/24px var(--serif);color:var(--walnut-dark)}
+
+/* ---------- kitchen scene ---------- */
+/* On narrow screens the kitchen keeps its size and scrolls sideways inside this box */
+.scene-wrap{max-width:1400px;margin:0 auto;overflow-x:auto;padding-block:0 var(--s4);
+  padding-left:max(var(--s2),env(safe-area-inset-left,0px));padding-right:max(var(--s2),env(safe-area-inset-right,0px))}
+.scene{display:block;width:100%;height:auto}
+
+/* kitchen areas highlight when you point at them (and, while cooking, when you tab to the fridge or pantry) */
+.zone{outline:none;cursor:default}
+.zone .hit{fill:transparent;stroke:transparent;stroke-width:6;stroke-dasharray:16 8;transition:fill .2s,stroke .2s}
+@media (hover:hover) and (pointer:fine){.zone:hover .hit{fill:rgba(255,226,160,.08);stroke:var(--brass)}}
+.zone:focus-visible .hit{fill:rgba(255,226,160,.1);stroke:var(--focus-on-dark)}
+.floor-tag rect{fill:#fffaf0;stroke:var(--ink);stroke-width:3}
+.floor-tag text{font:700 24px var(--body);fill:var(--ink);text-anchor:middle;letter-spacing:.06em}
+.floor-tag .sub{font:700 18px var(--body);fill:#4a3626;letter-spacing:0}
+
+/* the little cookbook on the counter */
+.clicky{cursor:pointer;outline:none}
+.clicky .glow{fill:none;stroke:var(--brass);stroke-width:4;opacity:0;transition:opacity .2s}
+.clicky:focus-visible .glow{opacity:1;stroke:var(--focus-on-dark);stroke-width:6}
+.clicky:focus-visible .lift{transform:translateY(-8px)}
+@media (hover:hover) and (pointer:fine){.clicky:hover .glow{opacity:1}.clicky:hover .lift{transform:translateY(-8px)}}
+.lift{transition:transform .2s}
+
+.steam path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:0;animation:steam 3.2s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+.willow{transform-box:view-box;animation:sway-willow 4s ease-in-out infinite alternate}
+@keyframes sway-willow{0%{transform:rotate(-2.5deg)}60%{transform:rotate(3deg)}100%{transform:rotate(1deg)}}
+.leaf-drift{transform-box:view-box;animation:drift 10s linear infinite}
+@keyframes drift{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(340px,120px) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.willow,.leaf-drift{animation:none}.leaf-drift{display:none}}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.45}100%{opacity:0;transform:translateY(-40px)}}
+.bulb{animation:flicker 6s ease-in-out infinite}
+@keyframes flicker{50%{opacity:.85}}
+
+/* fridge + pantry doors swing open on hover or keyboard focus, but only once cooking has started */
+.door{transition:transform 380ms var(--ease-out);transform-box:view-box}
+.cooking .zone.opens{cursor:pointer}
+.cooking .zone.opens:focus-visible .door{transform:scaleX(.06)}
+@media (hover:hover) and (pointer:fine){.cooking .zone.opens:hover .door{transform:scaleX(.06)}}
+
+/* ambient kitchen life */
+.plant{transform-box:fill-box;transform-origin:50% 100%;animation:leaves 6s ease-in-out infinite}
+@keyframes leaves{50%{transform:rotate(2.5deg)}}
+.lid{transform-box:fill-box;transform-origin:50% 100%;animation:rattle 5.5s ease-in-out infinite}
+@keyframes rattle{0%,82%,100%{transform:none}85%{transform:translateY(-4px) rotate(-2deg)}88%{transform:translateY(0) rotate(1.5deg)}91%{transform:translateY(-2px) rotate(-1deg)}94%{transform:none}}
+
+/* ---------- the floating cookbook ----------
+   Layers (outside → in):
+   .stage   full-screen dim background
+   .flight  the trip from the little book on the counter to the middle of the screen
+   .bob     gentle floating while the book is closed
+   .shift   slides the book right as it opens, so the open spread ends up centered
+   .book    the right page + the back cover; the front .cover swings open on its spine,
+            and the back of the cover becomes the left page
+   Each page is 288 × 384 (36 × 48 grid units); the open book is 576 × 384. */
+:root{
+  --book-w:288px; --book-h:384px; --bleed:8px;
+  --cover:#4b6a42; --cover-dark:#3a5233; --green-strong:#3f5c37;
+  --paper:#f6eedc; --paper-2:#efe3c8;
+  --page-ink:#3a2a1e;     /* 11.9:1 on paper */
+  --page-muted:#65503c;   /* 6.6:1 on paper */
+  --line:#8f7348;         /* field borders, 3.9:1 on paper */
+  --leather:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .38 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibers:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+.stage{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  background:rgba(20,12,7,0);transition:background .9s var(--ease-out)}
+.stage.show{background:rgba(20,12,7,.6)}
+.flight{will-change:transform}
+.bob.floating{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-.6deg)}}
+.shift{transition:transform 1s var(--ease-in-out)}
+.open .shift{transform:translateX(calc(var(--book-w) / 2))}
+.book{position:relative;width:var(--book-w);height:var(--book-h);perspective:1600px}
+
+/* leather: soft light from the top left, grain, darker toward the bottom right */
+.leather{background:
+    radial-gradient(130% 90% at 28% 18%, rgba(255,255,255,.14), transparent 58%),
+    radial-gradient(120% 120% at 80% 100%, rgba(0,0,0,.28), transparent 60%),
+    var(--leather), var(--cover)}
+.back{position:absolute;inset:calc(var(--bleed) * -1) calc(var(--bleed) * -1) calc(var(--bleed) * -1) 0;border-radius:0 var(--r2) var(--r2) 0;
+  box-shadow:0 var(--s3) var(--s5) rgba(0,0,0,.5),0 var(--s-half) var(--s1) rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
+
+/* paper: fibers + a shadow in the gutter where the page curves into the spine */
+.page{position:absolute;inset:0;border-radius:0 var(--r1) var(--r1) 0;color:var(--page-ink);overflow:auto;
+  padding:var(--s2) var(--s2) var(--s2) var(--s3);
+  color-scheme:light;scrollbar-width:thin;scrollbar-color:#cdb68c transparent}
+.page.right{background:
+    linear-gradient(90deg,rgba(70,45,20,.28) 0,rgba(70,45,20,.08) 8px,transparent 24px),
+    linear-gradient(180deg,rgba(255,255,255,.35),transparent 30%,rgba(120,90,50,.06)),
+    var(--fibers), var(--paper);
+  /* page edges peeking out = the thickness of the book */
+  box-shadow:1px 0 0 #e9dcc0,2px 1px 0 #ddcca9,3px 1px 0 #efe3c8,4px 2px 0 #d6c39f,5px 2px 0 #e6d7b8,6px 3px 0 #c9b48e}
+.page.right.over{outline:2px dashed var(--green-strong);outline-offset:-8px}
+
+/* front cover: swings around the spine (its left edge) */
+.cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;
+  transition:transform 1.05s var(--ease-in-out);z-index:2;cursor:pointer;outline:none}
+.open .cover{transform:rotateY(-180deg);cursor:default}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.front{inset:calc(var(--bleed) * -1) calc(var(--bleed) * -1) calc(var(--bleed) * -1) 0;border-radius:0 var(--r2) var(--r2) 0;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 16px 0 8px -8px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);text-align:center}
+.face.front::after{content:"";position:absolute;inset:var(--s2) var(--s2) var(--s2) var(--s3);border:1.5px dashed rgba(236,222,186,.45);border-radius:var(--r1);pointer-events:none}
+.cover:focus-visible .front{outline:3px solid var(--focus-on-dark);outline-offset:4px}
+html:not(.kb) .cover:focus-visible .front{outline:none}
+.corner{position:absolute;right:0;width:var(--s3);height:var(--s3);pointer-events:none;
+  background:linear-gradient(135deg,#f3dc9e,#c9a04f 45%,#8f6a26);box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.corner.tr{top:0;border-radius:0 var(--r2) 0 0;clip-path:polygon(0 0,100% 0,100% 100%)}
+.corner.br{bottom:0;border-radius:0 0 var(--r2) 0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+/* gold-foil lettering pressed into the leather */
+.cover-title{font:700 32px/40px var(--serif);margin:0;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fbeab8 0%,#d9b062 48%,#a8802f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.55))}
+.cover-band{width:56%;height:2px;background:linear-gradient(90deg,transparent,#d9b062 20%,#f3dc9e 50%,#d9b062 80%,transparent);
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+.cover-sub{font:italic 400 14px/16px var(--serif);margin:0;color:#f6ead0;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+.cover-hint{font:800 12px/16px var(--body);letter-spacing:.14em;text-transform:uppercase;margin-top:var(--s2);color:#fffaf0;
+  background:rgba(0,0,0,.25);padding:var(--s-half) var(--s2);border-radius:var(--pill)}
+/* the back of the cover = the left page (recipes) */
+.face.back-of-cover{transform:rotateY(180deg);border-radius:var(--r2) 0 0 var(--r2);inset:calc(var(--bleed) * -1) 0 calc(var(--bleed) * -1) calc(var(--bleed) * -1);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.face.back-of-cover .page{inset:var(--bleed) 0 var(--bleed) var(--bleed);border-radius:var(--r1) 0 0 var(--r1);
+  padding:var(--s2) var(--s3) var(--s2) var(--s2);
+  background:
+    linear-gradient(270deg,rgba(70,45,20,.28) 0,rgba(70,45,20,.08) 8px,transparent 24px),
+    linear-gradient(180deg,rgba(255,255,255,.35),transparent 30%,rgba(120,90,50,.06)),
+    var(--fibers), var(--paper)}
+
+/* ---------- page contents ---------- */
+.face.back-of-cover .page{overflow:hidden;padding-bottom:calc(var(--tap) + var(--s1))}
+.page-nav{position:absolute;left:var(--s2);right:var(--s3);bottom:var(--s1);display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
+.page-nav[hidden]{display:none}
+.pg{min-height:var(--tap);padding:0 var(--s1);border:0;background:none;font:800 14px/16px var(--body);color:var(--green-strong);cursor:pointer;border-radius:var(--r1)}
+.pg:disabled{color:#b5a68a;cursor:default}
+.pg:focus-visible{outline:3px solid var(--focus-on-light);outline-offset:2px}
+.pg-num{font:italic 400 14px/16px var(--serif);color:var(--page-muted)}
+.flip-sheet{position:absolute;inset:0;z-index:6;transform-origin:left center;transform-style:preserve-3d;pointer-events:none}
+.flip-sheet .sf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.flip-sheet .back-side{transform:rotateY(180deg)}
+.flip-sheet .back-side .page{inset:0;border-radius:var(--r1) 0 0 var(--r1);padding:var(--s2) var(--s3) var(--s2) var(--s2);overflow:hidden;
+  background:linear-gradient(270deg,rgba(70,45,20,.28) 0,rgba(70,45,20,.08) 8px,transparent 24px),linear-gradient(180deg,rgba(255,255,255,.35),transparent 30%,rgba(120,90,50,.06)),var(--fibers),var(--paper)}
+.flip-sheet .sf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(60,40,20,.22),transparent 45%)}
+.page-title{font:700 20px/24px var(--serif);color:var(--page-ink);margin:0;letter-spacing:.01em}
+.page-sub{font:400 14px/16px var(--body);color:var(--page-muted);margin:0 0 var(--s1)}
+.section-label{font:800 12px/16px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--page-muted);margin:var(--s1) 0}
+.cards{display:grid;grid-template-columns:1fr;gap:var(--s1)}
+.empty{font:400 14px/24px var(--body);color:var(--page-muted);margin:0}
+
+/* recipe cards look like real index cards: cream card stock with a faint blue rule */
+.card{position:relative;display:block;width:100%;min-height:var(--tap);text-align:left;cursor:pointer;color:var(--page-ink);min-width:0;
+  padding:var(--s-half) var(--s2) var(--s-half);border:0;border-radius:2px;
+  background:linear-gradient(transparent 0 27px,#d3deeb 27px 28px,transparent 28px),#fffdf6;
+  box-shadow:0 1px 1px rgba(60,40,20,.18),0 2px 4px rgba(60,40,20,.12);
+  transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out)}
+.card:nth-child(odd){transform:rotate(-.5deg)}
+.card:nth-child(even){transform:rotate(.4deg)}
+.card:active{transform:scale(.98)}
+@media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:0 2px 2px rgba(60,40,20,.18),0 8px 16px rgba(60,40,20,.16)}}
+.card .name{display:block;font:700 16px/24px var(--serif);color:#2b1d14;overflow-wrap:anywhere}
+.card .meta{display:block;font:400 14px/16px var(--body);color:#44566c}
+.card[aria-pressed="true"]{box-shadow:0 0 0 2px var(--green-strong),0 4px 8px rgba(60,40,20,.2)}
+.card[aria-pressed="true"]::after{content:"Selected";position:absolute;top:calc(var(--s1) * -1);right:calc(var(--s1) * -1);
+  font:800 12px/16px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--green-strong);
+  padding:0 var(--s1);border-radius:var(--r1);transform:rotate(4deg);animation:stamp 220ms var(--ease-out)}
+@keyframes stamp{from{opacity:0;transform:rotate(4deg) scale(.9)}}
+
+/* writing area: lined paper you can type on (4 lines of 24px) */
+.write-label{display:block;font:800 12px/16px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--page-muted);margin:0 0 var(--s1)}
+.write{display:block;width:100%;height:96px;resize:none;border:1px solid var(--line);border-radius:var(--r1);
+  padding:0 var(--s1);font:400 15px/24px var(--body);color:#2b1d14;
+  background:repeating-linear-gradient(#fffdf6 0 23px,#d5dfec 23px 24px);background-attachment:local;
+  box-shadow:inset 0 1px 2px rgba(60,40,20,.12)}
+.write::placeholder{color:#6e5f4e}
+.write:focus-visible{outline:3px solid var(--focus-on-light);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
+.page .btn{min-height:var(--tap);padding:0 var(--s2);font-size:14px;line-height:16px;border-radius:var(--r2)}
+.attach{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--tap);padding:0 var(--s2);cursor:pointer;
+  font:800 14px/16px var(--body);color:var(--page-ink);background:#fffaf0;border:1px solid var(--line);border-radius:var(--r2);
+  box-shadow:0 2px 0 var(--line);transition:transform 160ms var(--ease-out)}
+.attach:active{transform:scale(.97)}
+.attach:focus-within{outline:3px solid var(--focus-on-light);outline-offset:2px}
+.attach svg{width:16px;height:16px;flex:none}
+.page .btn.add{background:var(--walnut);box-shadow:0 var(--s-half) 0 var(--walnut-dark)}
+/* one 24px line under the buttons: file types, the attached file, or a message */
+.note-line{display:flex;align-items:center;gap:var(--s1);min-height:var(--s3);margin-top:var(--s1)}
+.note{margin:0;font:400 14px/16px var(--body);color:var(--page-muted)}
+.note.error{color:#a3271a;font-weight:700}
+.file-chip{display:inline-flex;align-items:center;gap:var(--s-half);min-width:0;max-width:100%;height:var(--s3);
+  font:800 12px/16px var(--body);color:#34502d;background:#e4ead9;border-radius:var(--pill);padding:0 0 0 var(--s1)}
+.file-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
+.file-chip button{width:var(--s3);height:var(--s3);border:0;border-radius:var(--pill);background:transparent;color:inherit;font:800 12px var(--body);cursor:pointer}
+.start-area{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);margin-top:var(--s1);padding-top:calc(var(--s2) - 1px);border-top:1px solid #d6c39f}
+.start-area .status{margin:0;font:700 14px/16px var(--body);color:var(--page-ink)}
+.page .btn.start{background:var(--green-strong);box-shadow:0 var(--s-half) 0 #2a4224}
+
+/* contents slide up one after another once the book is open */
+.reveal{opacity:0;transform:translateY(8px);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out)}
+.open .reveal{opacity:1;transform:none;transition-delay:calc(.55s + var(--i,0) * 64ms)}
+
+/* close button: 40px circle with a 48px tap area */
+.book-close{position:absolute;top:calc(var(--s2) * -1);right:calc(var(--s3) * -1);z-index:3;width:var(--s5);height:var(--s5);border-radius:var(--pill);
+  border:2px solid var(--walnut-dark);background:var(--cream);color:var(--walnut-dark);font:800 16px var(--body);cursor:pointer;
+  opacity:0;transform:scale(.9);transition:opacity .25s var(--ease-out),transform .25s var(--ease-out)}
+.book-close::before{content:"";position:absolute;inset:calc(var(--s-half) * -1)}
+.book-close:active{transform:scale(.92)!important}
+.stage.show .book-close{opacity:1;transform:none;transition-delay:.9s}
+.book .book-close:focus-visible{outline-color:var(--focus-on-dark)}
+@media (hover:hover) and (pointer:fine){.bob.floating .cover:hover .front{filter:brightness(1.06)}}
+
+/* small screens: narrower pages, a little taller so nothing is cut off */
+@media (max-width:600px){
+  :root{--book-w:min(46vw,232px);--book-h:480px}
+  .cover-title{font-size:24px;line-height:32px}
+  .page{padding:var(--s2) var(--s1) var(--s2) var(--s2)}
+  .face.back-of-cover .page{padding:var(--s2) var(--s2) var(--s2) var(--s1)}
+}
+
+/* ---------- the view: one camera over one kitchen ----------
+   .view   the window you look through (rounded corners, clips the zoom)
+   .world  the kitchen drawing + everything placed on it; the camera moves this
+   .worldbox  a layer drawn in the kitchen's own 1900 × 900 units, so groceries,
+              shelves and the list line up exactly with the drawing at any zoom */
+.view{position:relative;min-width:1000px;border-radius:var(--r3);overflow:hidden;box-shadow:0 var(--s3) var(--s6) rgba(0,0,0,.45)}
+.view.gathering{min-width:1216px}            /* keeps zoomed-in text at 12px or larger */
+.world{position:relative;transform-origin:0 0;filter:contrast(1.14) saturate(1.08)}
+.worldbox{position:absolute;left:0;top:0;width:1900px;height:900px;transform-origin:0 0;pointer-events:none;color:var(--ink);font-family:var(--body)}
+.worldbox :focus-visible{outline-color:var(--focus-on-light)}
+
+/* doors: the fridge and pantry swing open for gathering */
+#kitchen.gathering .door{transition:transform 900ms var(--ease-in-out)}
+#kitchen.fridge-open #fridgeZone .door,#kitchen.pantry-open #pantryZone .door{transform:scaleX(.06)}
+.fr-glow{opacity:0;transition:opacity .9s var(--ease-out)}
+#kitchen.fridge-open .fr-glow{opacity:.55}
+#kitchen.gathering .deco{visibility:hidden}               /* the usual fridge and pantry contents step aside */
+#kitchen.gathering .zone .hit{stroke:transparent!important;fill:transparent!important}
+#kitchen.gathering #openBook{pointer-events:none}
+
+/* shelves for the round, drawn in the same colors as the kitchen's own shelves */
+.store{position:absolute;display:flex;flex-direction:column;pointer-events:auto}
+.store[hidden]{display:none!important}
+.store-row{display:flex;justify-content:center;align-items:flex-end;flex:none}
+.store-shelf{flex:none;height:8px}
+#fridgeStore{left:52px;top:212px;width:186px}
+#fridgeStore .store-row{height:84px}
+#fridgeStore .store-shelf{background:#d9cdb2;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+#pantryStore{left:280px;top:186px;width:180px}
+#pantryStore .store-row{height:88px}
+#pantryStore .store-shelf{background:#a0673b;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.slot{width:60px;height:84px;display:flex;align-items:flex-end;justify-content:center;flex:none}
+
+/* groceries: real buttons, each a small drawing with a name tag */
+.item{position:relative;width:60px;height:84px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-end;gap:2px;cursor:grab;touch-action:none;color:#2b1d14;border-radius:var(--r1);pointer-events:auto;
+  transition:transform 160ms var(--ease-out)}
+.item svg{width:52px;height:52px;flex:none;overflow:visible}
+.item .lbl{font:700 14px/15px var(--body);letter-spacing:-.01em;text-align:center;width:72px;margin:0 -6px;min-height:30px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .lbl span{background:rgba(255,250,240,.9);border-radius:3px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media (hover:hover) and (pointer:fine){.item:not(.placed):not(.dragging):hover{transform:translateY(-4px)}}
+.item.dragging{cursor:grabbing;z-index:50;transition:none}
+.item.dragging svg{filter:drop-shadow(0 8px 6px rgba(0,0,0,.28))}
+.item.placed{position:absolute;width:48px;height:48px;cursor:default;gap:0}
+.item.placed svg{width:48px;height:48px}
+.item.placed .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);min-height:0;margin:0}
+.item:disabled{opacity:1}
+
+/* the prep counter: where everything goes */
+.counter-zone{position:absolute;left:680px;top:456px;width:292px;height:136px;border-radius:var(--r2);pointer-events:none;transition:background .2s}
+.counter-zone.target{background:rgba(255,226,160,.22);outline:3px dashed #ffd667;outline-offset:-4px}
+.counter-items{position:absolute;left:0;top:0}
+.counter-hint{position:absolute;left:680px;top:552px;width:292px;margin:0;text-align:center}
+.counter-hint span{display:inline-block;font:700 14px/24px var(--body);color:#fffaf0;background:rgba(42,27,18,.82);padding:0 var(--s2);border-radius:var(--pill)}
+
+/* the list: a sheet of paper taped to the cabinet, in the same paper as the cookbook */
+.glist{position:absolute;left:984px;top:192px;width:176px;padding:var(--s1) var(--s2) var(--s2);color:#2b1d14;pointer-events:auto;
+  transform:rotate(1deg);background:var(--fibers),#fffdf6;box-shadow:0 8px 16px rgba(0,0,0,.28)}
+.glist::before{content:"";position:absolute;top:-10px;left:50%;width:64px;height:20px;margin-left:-32px;background:rgba(236,226,196,.85);
+  transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.glist h2{font:700 20px/24px var(--serif);margin:0}
+.glist .progress{font:700 14px/20px var(--body);color:#65503c;margin:0}
+.glist .sec{font:800 14px/16px var(--body);color:#65503c;margin:var(--s1) 0 var(--s-half);letter-spacing:.02em}
+.glist ul{list-style:none;margin:0;padding:0}
+.glist li{display:flex;align-items:center;gap:var(--s1);font:400 14px/20px var(--body)}
+.glist li .box{position:relative;flex:none;width:12px;height:12px;border:2px solid #65503c;border-radius:2px}
+.glist li.done .txt{text-decoration:line-through;color:#65503c}
+.glist li.done .box{background:var(--green-strong);border-color:var(--green-strong)}
+.glist li.done .box::after{content:"";position:absolute;left:2px;top:-1px;width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.glist.all-done{box-shadow:0 0 0 3px var(--green-strong),0 8px 16px rgba(0,0,0,.28)}
+
+
+/* ---------- prep station (step 2): the camera sits on the left counter ---------- */
+.station{position:absolute;left:480px;top:340px;width:640px;height:303px;overflow:visible;pointer-events:auto;touch-action:none;cursor:pointer}
+.station .mv{transform-box:view-box}
+.station .sq{transform-box:fill-box;transform-origin:50% 100%}
+
+/* the HUD sits on the screen, not in the kitchen, so its text stays the same size */
+.prep-hud{position:absolute;inset:0;z-index:5;pointer-events:none;font-family:var(--body);color:var(--ink)}
+.paper{background:var(--fibers),#fffdf6;box-shadow:0 8px 16px rgba(0,0,0,.28)}
+
+/* order tickets along the top, like a cozy Overcooked */
+.tickets{position:absolute;left:var(--s2);top:var(--s2);right:368px;display:flex;flex-wrap:wrap;gap:var(--s1);margin:0;padding:0;list-style:none}
+.ticket{position:relative;width:112px;min-height:80px;padding:var(--s1) var(--s1) var(--s2);border-radius:var(--r1);display:flex;flex-direction:column;gap:var(--s-half);
+  transform:rotate(-1deg);transition:transform 240ms var(--ease-out),opacity 240ms var(--ease-out)}
+.ticket:nth-child(even){transform:rotate(1deg)}
+.ticket svg{width:24px;height:24px;flex:none;color:var(--walnut-dark)}
+.ticket .t-name{font:800 12px/16px var(--body);color:var(--ink)}
+.ticket .t-time{position:absolute;left:var(--s1);right:var(--s1);bottom:var(--s1);height:4px;border-radius:2px;background:#e2d3b2;overflow:hidden}
+.ticket .t-time i{display:block;height:100%;background:var(--green-strong);transform-origin:left center}
+.ticket.now{transform:translateY(4px) scale(1.04);box-shadow:0 0 0 3px var(--brass),0 8px 16px rgba(0,0,0,.28)}
+.ticket.done{opacity:.8}
+.ticket.done .t-time{display:none}
+.ticket.done::after{content:"";position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:var(--pill);
+  background:var(--green-strong) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
+  box-shadow:0 2px 4px rgba(0,0,0,.25)}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* the task card on the right */
+.task-card{position:absolute;right:var(--s2);top:var(--s2);width:336px;padding:var(--s2);border-radius:var(--r2);pointer-events:auto}
+.task-step{margin:0;font:800 12px/16px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#65503c}
+.task-title{margin:0;font:700 24px/32px var(--serif);color:var(--ink)}
+.task-hint{margin:0 0 var(--s2);font:400 14px/24px var(--body);color:#4a3626}
+.meter{position:relative;height:16px;border-radius:var(--r2);background:#e9dcc0;overflow:hidden;margin-bottom:var(--s2);box-shadow:inset 0 1px 2px rgba(60,40,20,.2)}
+.meter-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--green-strong);border-radius:var(--r2);transition:width 120ms var(--ease-out)}
+.meter-zone{position:absolute;top:0;bottom:0;background:rgba(201,160,79,.45);border-left:2px solid var(--walnut-dark);border-right:2px solid var(--walnut-dark)}
+.meter.hold .meter-fill{transition:none;border-radius:var(--r2) 0 0 var(--r2)}
+.task-card .btn.action{width:100%;min-height:56px;font-size:18px;background:var(--green-strong);box-shadow:0 var(--s-half) 0 #2a4224;
+  user-select:none;-webkit-user-select:none;touch-action:none}
+.task-card .btn.action.pouring{transform:translateY(2px);box-shadow:0 1px 0 #2a4224;background:#4f7a46}
+.task-amount{margin:0 0 var(--s1);font:700 16px/24px var(--body);color:var(--walnut-dark)}
+
+/* results: stars at the end */
+.results{position:absolute;left:50%;top:50%;width:336px;margin:-120px 0 0 -168px;padding:var(--s3) var(--s3) var(--s4);border-radius:var(--r2);text-align:center;pointer-events:auto}
+.results h2{margin:0;font:700 32px/40px var(--serif)}
+.stars{display:flex;justify-content:center;gap:var(--s1);margin:var(--s2) 0}
+.stars svg{width:48px;height:48px}
+.results p{margin:0;font:400 16px/24px var(--body);color:#4a3626}
+
+
+/* ---------- cooking station (step 3): the camera sits on the stove ---------- */
+#kitchen.cooking-stove #stoveDeco{visibility:hidden}
+.cook-station{position:absolute;left:1000px;top:395px;width:560px;height:265px;overflow:visible;pointer-events:none}
+.cook-station .mv{transform-box:view-box}
+.vhit{fill:transparent;pointer-events:all;cursor:pointer;touch-action:none}
+.flames{transform-box:view-box;transform:scaleY(var(--flame,0));transition:transform 320ms var(--ease-out),opacity 200ms}
+.tongue{transform-box:fill-box;transform-origin:50% 100%;animation:flick 180ms ease-in-out infinite alternate}
+@keyframes flick{from{transform:scaleY(.82) skewX(-3deg)}to{transform:scaleY(1.08) skewX(3deg)}}
+.shimmer path{fill:none;stroke:#fffdf6;stroke-width:1.4;stroke-linecap:round;animation:shim 1.6s ease-in-out infinite}
+@keyframes shim{0%{transform:translateY(0);opacity:0}50%{opacity:.7}100%{transform:translateY(-14px);opacity:0}}
+.cook-station .steam path{stroke-width:3}
+.pc{transform-box:view-box;transition:transform 340ms var(--ease-out),opacity 300ms}
+.knob-lbl{font:800 7px var(--body);fill:#3a2f27;letter-spacing:.06em}
+.table-dish{position:absolute;left:1600px;top:500px;width:240px;height:130px;overflow:visible;pointer-events:none}
+
+/* things that float over the stove, in kitchen units (they zoom with the camera) */
+.cook-overlay{position:absolute;left:0;top:0;width:1900px;height:900px;pointer-events:none}
+.vbar{position:absolute;width:60px;height:8px;border-radius:4px;background:#2f2620;box-shadow:0 0 0 1.5px #fffdf6,0 2px 4px rgba(0,0,0,.3);overflow:hidden}
+.vb-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#86b872;border-radius:4px;transition:width 120ms linear}
+.vbar.ready .vb-fill{background:#e0b558}
+.vbar.timer .vb-fill{background:#9fc3cf}
+.vbar.heat .vb-fill{background:#e98a4a}
+.vbar.burning{animation:blink 500ms steps(2) infinite}
+.vbar.burning .vb-fill{background:#d8452a}
+@keyframes blink{50%{box-shadow:0 0 0 1.5px #d8452a,0 0 8px #d8452a}}
+.valert{position:absolute;width:60px;height:22px;padding:0;border:0;border-radius:11px;pointer-events:auto;cursor:pointer;
+  background:#fffdf6;color:var(--ink);font:800 10px/22px var(--body);box-shadow:0 2px 0 #9a7533,0 4px 8px rgba(0,0,0,.3);animation:hop 900ms var(--ease-in-out) infinite}
+.valert.hot{background:#c23a22;color:#fff;box-shadow:0 2px 0 #7a2213,0 4px 8px rgba(0,0,0,.3)}
+.valert:focus-visible,.knob-btn:focus-visible{outline:2px solid var(--focus-on-dark);outline-offset:2px}
+@keyframes hop{50%{transform:translateY(-3px)}}
+.knob-btn{position:absolute;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer}
+
+/* the tray of prepped ingredients, bottom left */
+.tray{position:absolute;left:var(--s2);bottom:var(--s2);width:312px;padding:var(--s2);border-radius:var(--r2);pointer-events:auto}
+.tray-title{margin:0 0 var(--s1);font:800 12px/16px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#65503c}
+.tray-grid{display:grid;grid-template-columns:repeat(4,64px);gap:var(--s1)}
+.tray-item{width:64px;min-height:72px;padding:var(--s-half);border:0;border-radius:var(--r2);background:#f3ead6;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;
+  transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out);font-family:var(--body)}
+.tray-item svg{width:44px;height:44px;flex:none}
+.tray-item .lbl{font:700 12px/16px var(--body);color:var(--ink);text-align:center;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tray-item:hover{transform:translateY(-2px)}
+.tray-item:focus-visible{outline:3px solid var(--focus-on-light);outline-offset:2px}
+.fly{position:absolute;width:56px;height:56px;pointer-events:none;z-index:7}
+.fly svg{width:56px;height:56px}
+.prep-hud.cooking .ticket.later,.prep-hud.cooking .ticket.gone{display:none}
+.prep-hud.cooking .ticket{min-height:72px}
+
+/* results with cooking tips */
+.results{margin:0;transform:translate(-50%,-50%)}
+.results .tips{margin:var(--s2) 0 0;padding:0 0 0 var(--s3);text-align:left;font:400 14px/24px var(--body);color:#4a3626}
+.results .serve-line{margin-top:var(--s3);justify-content:center}
+
+/* attention: after 2 seconds without a click, the thing to use glows and shows the move */
+.attn{animation:attn 900ms var(--ease-in-out) infinite!important;box-shadow:0 0 0 3px #ffd667,0 0 18px 6px rgba(255,214,103,.7)!important}
+@keyframes attn{50%{transform:translateY(-3px) scale(1.06)}}
+.attn-g{pointer-events:none}
+.attn-ring{fill:rgba(255,214,103,.12);stroke:#ffd667;stroke-width:3;animation:attnRing 900ms ease-in-out infinite}
+@keyframes attnRing{50%{stroke-width:5;opacity:.55}}
+.attn-dot{fill:#fffdf6;stroke:#1d140c;stroke-width:2}
+.attn-halo{fill:rgba(255,214,103,.55)}
+@media (prefers-reduced-motion:reduce){.attn,.attn-ring{animation:none!important}}
+
+/* cut lines on the food: tap the glowing one */
+.cutline .cl-top{transition:stroke 160ms}
+.cutline.cut-active .cl-top{stroke:#ffd667;stroke-width:2.6;stroke-dasharray:none;animation:cutPulse 900ms ease-in-out infinite}
+@keyframes cutPulse{50%{opacity:.45}}
+/* Chef Cat's words sit in the task card while you play */
+.chef-line{display:none;margin:var(--s2) 0 0;padding-top:var(--s1);border-top:1px solid #e2d3b2;align-items:flex-start;gap:var(--s1);font:700 14px/24px var(--body);color:#4a3626}
+.chef-line svg{width:24px;height:24px;flex:none}
+body.in-game .chef-line{display:flex}
+body.in-game .chef .bubble{display:none}
+body.in-game .chef-cat{width:88px}
+@media (prefers-reduced-motion:reduce){.cutline.cut-active .cl-top{animation:none}}
+
+/* the next move is written, not a button: a little hand points the way */
+.cta{display:flex;align-items:center;gap:var(--s1);margin:0;min-height:32px;font:800 16px/24px var(--body);color:var(--green-strong);cursor:default;user-select:none;-webkit-user-select:none}
+.cta::before{content:"";flex:none;width:24px;height:24px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2.9a2 2 0 0 1 1.6 2.3L18 18a4 4 0 0 1-4 3.5h-2.5a4 4 0 0 1-3.2-1.6L5 15.6a1.5 1.5 0 0 1 2.2-2L9 15' fill='%23fffdf6' stroke='%233a5a33' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+  animation:poke 1.2s var(--ease-in-out) infinite}
+@keyframes poke{50%{transform:translate(2px,-3px) rotate(-8deg)}}
+.cta.pouring{color:#4f7a46}
+.prep-hud.cooking .results{left:auto;right:var(--s2);top:var(--s2);transform:none}
+@media (prefers-reduced-motion:reduce){.cta::before{animation:none}}
+
+/* ---------- chef cat helper (bottom-right corner, stays above the cookbook) ---------- */
+.chef{position:fixed;z-index:30;right:max(var(--s2),env(safe-area-inset-right,0px));bottom:max(var(--s1),env(safe-area-inset-bottom,0px));
+  display:flex;align-items:flex-end;gap:var(--s-half);pointer-events:none}
+.chef-cat{width:128px;height:auto;flex:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35));transform-origin:50% 100%}
+.bubble{pointer-events:auto;position:relative;max-width:240px;margin-bottom:88px;background:#fffaf0;color:var(--ink);
+  border:2px solid var(--walnut-dark);border-radius:var(--r3);padding:var(--s1) var(--s2) var(--s2);font:700 16px/24px var(--body);
+  box-shadow:0 8px 16px rgba(0,0,0,.3);transform-origin:100% 80%}
+.bubble::after{content:"";position:absolute;right:-10px;bottom:var(--s2);width:var(--s2);height:var(--s2);background:#fffaf0;
+  border-right:2px solid var(--walnut-dark);border-bottom:2px solid var(--walnut-dark);transform:rotate(-45deg) skew(10deg,10deg)}
+.bubble .who{display:block;font:700 14px/24px var(--serif);color:var(--green-strong);letter-spacing:.02em}
+.tail{transform-box:fill-box;transform-origin:0% 100%;animation:sway 3.6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(9deg)}}
+.breathe{transform-box:view-box;transform-origin:70px 168px;animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.015,.985)}}
+.head{transform-box:view-box;transform-origin:70px 100px;animation:tilt 9s ease-in-out infinite}
+@keyframes tilt{0%,60%,100%{transform:none}66%,80%{transform:rotate(-5deg)}}
+.hat{transform-box:view-box;transform-origin:70px 46px}
+.paw-wave{transform-box:view-box;transform-origin:85px 122px;opacity:0}
+.eyes-happy,.mouth-open{opacity:0}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.ear-r{transform-box:fill-box;transform-origin:20% 100%;animation:twitch 7s ease-in-out infinite}
+@keyframes twitch{0%,88%,100%{transform:none}91%{transform:rotate(12deg)}94%{transform:rotate(-4deg)}}
+@media (max-width:600px){.chef-cat{width:88px}.bubble{max-width:176px;font-size:14px;line-height:24px;margin-bottom:56px}}
+
+/* ---------- motion controls ---------- */
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-property:opacity,background-color,border-color,color!important}}

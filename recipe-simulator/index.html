@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recipe Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,700;1,400&family=Nunito+Sans:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Recipe <span>Simulator</span></h1>
+</header>
+
+<!-- shows once cooking starts -->
+<div class="cookbar" id="cookbar" hidden>
+  <div class="cookbar-in">
+    <p>Now cooking: <strong id="cookingName"></strong></p>
+    <button class="btn ghost" type="button" id="changeRecipe">Change recipe</button>
+  </div>
+</div>
+
+<div class="scene-wrap" id="kitchen">
+<div class="view" id="view">
+<div class="world" id="world">
+<svg class="scene" viewBox="0 0 1900 900" role="group" aria-label="Kitchen: fridge, pantry, prep counter, cooking counter and dining table">
+  <defs>
+    <!-- warm plaster wall -->
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e2c4"/><stop offset="1" stop-color="#f8edd6"/></linearGradient>
+    <!-- walnut wood -->
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5e331b"/><stop offset=".35" stop-color="#7c4826"/><stop offset=".7" stop-color="#673b20"/><stop offset="1" stop-color="#80492a"/>
+    </linearGradient>
+    <pattern id="grain" width="70" height="300" patternUnits="userSpaceOnUse">
+      <path d="M10 0 C14 80 6 160 12 300 M32 0 C28 100 38 200 30 300 M55 0 C60 90 50 190 57 300" stroke="#4a2b17" stroke-width="2" fill="none" opacity=".35"/>
+    </pattern>
+    <!-- green fluted tile, like the inspo backsplash -->
+    <linearGradient id="flute" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#46603c"/><stop offset=".5" stop-color="#7f9d69"/><stop offset="1" stop-color="#4c6742"/></linearGradient>
+    <pattern id="tile" width="18" height="130" patternUnits="userSpaceOnUse">
+      <rect width="18" height="130" fill="#3c5233"/>
+      <rect x="1.5" y="1.5" width="15" height="127" rx="6" fill="url(#flute)"/>
+    </pattern>
+    <!-- green speckled stone counter -->
+    <pattern id="granite" width="44" height="22" patternUnits="userSpaceOnUse">
+      <rect width="44" height="22" fill="#5f7454"/>
+      <circle cx="6" cy="5" r="2" fill="#40523a"/><circle cx="20" cy="14" r="1.6" fill="#8ea07d"/><circle cx="33" cy="6" r="2.2" fill="#465a3e"/>
+      <circle cx="40" cy="17" r="1.3" fill="#a9b597"/><circle cx="13" cy="18" r="1.4" fill="#34442f"/>
+    </pattern>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d9e4"/><stop offset=".7" stop-color="#f3dfb8"/><stop offset="1" stop-color="#f6c98d"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a341c"/><stop offset="1" stop-color="#3d2312"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2cf" stop-opacity=".22"/><stop offset="1" stop-color="#fff2cf" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".38"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0f08" stop-opacity=".3"/></radialGradient>
+  </defs>
+
+  <!-- ===== room ===== -->
+  <rect width="1900" height="780" fill="url(#wall)"/>
+  <rect x="470" y="330" width="1130" height="262" fill="url(#tile)"/>
+  <rect y="780" width="1900" height="120" fill="url(#floor)"/>
+  <g stroke="#2e1a0d" stroke-width="2" opacity=".6">
+    <line x1="0" y1="815" x2="1900" y2="815"/><line x1="0" y1="855" x2="1900" y2="855"/><line x1="1720" y1="780" x2="1720" y2="815"/><line x1="1640" y1="815" x2="1640" y2="855"/><line x1="1820" y1="855" x2="1820" y2="900"/>
+    <line x1="210" y1="780" x2="210" y2="815"/><line x1="760" y1="780" x2="760" y2="815"/><line x1="1290" y1="780" x2="1290" y2="815"/>
+    <line x1="480" y1="815" x2="480" y2="855"/><line x1="1050" y1="815" x2="1050" y2="855"/>
+    <line x1="140" y1="855" x2="140" y2="900"/><line x1="900" y1="855" x2="900" y2="900"/><line x1="1450" y1="855" x2="1450" y2="900"/>
+  </g>
+
+  <!-- ===== window over the prep counter ===== -->
+  <rect x="566" y="104" width="318" height="430" rx="4" fill="url(#wood)"/>
+  <rect x="584" y="122" width="282" height="392" fill="url(#sky)"/>
+  <!-- a weeping willow outside, its long leafy strands swaying in the wind -->
+  <clipPath id="glassClip"><rect x="584" y="122" width="282" height="392"/></clipPath>
+  <g clip-path="url(#glassClip)">
+    <path d="M584 470 Q680 440 760 452 T866 446 V514 H584Z" fill="#a9b98c" opacity=".55"/>
+    <g fill="none" stroke-linecap="round" stroke="#6b5140">
+      <path d="M676 514 C672 430 690 340 706 262" stroke-width="16"/>
+      <path d="M700 300 C660 240 620 220 590 232" stroke-width="7"/>
+      <path d="M706 270 C720 200 780 170 840 186" stroke-width="7"/>
+      <path d="M704 262 C690 200 660 160 620 150" stroke-width="5"/>
+      <path d="M760 186 C800 150 850 150 880 170" stroke-width="4"/>
+    </g>
+    <ellipse cx="700" cy="200" rx="120" ry="60" fill="#7f9668" opacity=".6"/>
+    <ellipse cx="630" cy="230" rx="70" ry="40" fill="#6f8a5e" opacity=".6"/>
+    <ellipse cx="800" cy="200" rx="90" ry="46" fill="#7f9668" opacity=".6"/>
+    <ellipse cx="720" cy="160" rx="80" ry="40" fill="#93a97a" opacity=".6"/>
+    <g class="willow" style="transform-origin:590px 186px;animation-duration:4.63s;animation-delay:-0.36s">
+      <path d="M590 186 q-8 86 -5 173" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="593.0" cy="185.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(27 593.0 185.9)"/>
+      <ellipse cx="585.7" cy="200.3" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-19 585.7 200.3)"/>
+      <ellipse cx="590.6" cy="214.7" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(16 590.6 214.7)"/>
+      <ellipse cx="583.7" cy="229.1" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-16 583.7 229.1)"/>
+      <ellipse cx="588.9" cy="243.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(34 588.9 243.4)"/>
+      <ellipse cx="582.2" cy="257.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-27 582.2 257.8)"/>
+      <ellipse cx="587.7" cy="272.2" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(23 587.7 272.2)"/>
+      <ellipse cx="581.4" cy="286.6" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-16 581.4 286.6)"/>
+      <ellipse cx="587.2" cy="301.0" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(21 587.2 301.0)"/>
+      <ellipse cx="581.2" cy="315.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-26 581.2 315.4)"/>
+      <ellipse cx="587.4" cy="329.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(29 587.4 329.8)"/>
+      <ellipse cx="581.7" cy="344.1" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-28 581.7 344.1)"/>
+    </g>
+    <g class="willow" style="transform-origin:603px 205px;animation-duration:4.29s;animation-delay:-2.66s">
+      <path d="M603 205 q-1 121 -0 243" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="605.6" cy="205.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(33 605.6 205.1)"/>
+      <ellipse cx="599.5" cy="219.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-31 599.5 219.4)"/>
+      <ellipse cx="605.4" cy="233.7" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(20 605.4 233.7)"/>
+      <ellipse cx="599.3" cy="248.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-26 599.3 248.0)"/>
+      <ellipse cx="605.3" cy="262.3" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(30 605.3 262.3)"/>
+      <ellipse cx="599.2" cy="276.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-17 599.2 276.6)"/>
+      <ellipse cx="605.2" cy="290.9" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(30 605.2 290.9)"/>
+      <ellipse cx="599.2" cy="305.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-23 599.2 305.1)"/>
+      <ellipse cx="605.1" cy="319.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(17 605.1 319.4)"/>
+      <ellipse cx="599.1" cy="333.7" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-31 599.1 333.7)"/>
+      <ellipse cx="605.1" cy="348.0" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(22 605.1 348.0)"/>
+      <ellipse cx="599.1" cy="362.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-27 599.1 362.3)"/>
+      <ellipse cx="605.1" cy="376.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(32 605.1 376.6)"/>
+      <ellipse cx="599.1" cy="390.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-24 599.1 390.9)"/>
+      <ellipse cx="605.1" cy="405.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(16 605.1 405.1)"/>
+      <ellipse cx="599.1" cy="419.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-28 599.1 419.4)"/>
+      <ellipse cx="605.1" cy="433.7" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(31 605.1 433.7)"/>
+    </g>
+    <g class="willow" style="transform-origin:616px 188px;animation-duration:3.98s;animation-delay:-3.05s">
+      <path d="M616 188 q-9 146 -5 291" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="619.0" cy="187.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(30 619.0 187.8)"/>
+      <ellipse cx="612.1" cy="202.3" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-23 612.1 202.3)"/>
+      <ellipse cx="617.4" cy="216.9" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(25 617.4 216.9)"/>
+      <ellipse cx="610.6" cy="231.4" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-26 610.6 231.4)"/>
+      <ellipse cx="616.0" cy="246.0" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(31 616.0 246.0)"/>
+      <ellipse cx="609.4" cy="260.5" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-21 609.4 260.5)"/>
+      <ellipse cx="614.8" cy="275.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(22 614.8 275.1)"/>
+      <ellipse cx="608.3" cy="289.6" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-34 608.3 289.6)"/>
+      <ellipse cx="613.9" cy="304.2" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(18 613.9 304.2)"/>
+      <ellipse cx="607.6" cy="318.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-15 607.6 318.8)"/>
+      <ellipse cx="613.3" cy="333.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(19 613.3 333.3)"/>
+      <ellipse cx="607.0" cy="347.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-23 607.0 347.9)"/>
+      <ellipse cx="612.9" cy="362.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(21 612.9 362.4)"/>
+      <ellipse cx="606.7" cy="377.0" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-34 606.7 377.0)"/>
+      <ellipse cx="612.7" cy="391.5" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(30 612.7 391.5)"/>
+      <ellipse cx="606.7" cy="406.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-32 606.7 406.1)"/>
+      <ellipse cx="612.8" cy="420.6" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(29 612.8 420.6)"/>
+      <ellipse cx="606.9" cy="435.2" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-23 606.9 435.2)"/>
+      <ellipse cx="613.1" cy="449.7" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(28 613.1 449.7)"/>
+      <ellipse cx="607.4" cy="464.3" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-35 607.4 464.3)"/>
+    </g>
+    <g class="willow" style="transform-origin:626px 208px;animation-duration:4.45s;animation-delay:-2.68s">
+      <path d="M626 208 q2 83 1 165" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="628.5" cy="208.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(16 628.5 208.1)"/>
+      <ellipse cx="622.9" cy="223.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-18 622.9 223.1)"/>
+      <ellipse cx="629.3" cy="238.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(27 629.3 238.1)"/>
+      <ellipse cx="623.5" cy="253.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-17 623.5 253.2)"/>
+      <ellipse cx="629.8" cy="268.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(35 629.8 268.2)"/>
+      <ellipse cx="624.0" cy="283.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-21 624.0 283.2)"/>
+      <ellipse cx="630.1" cy="298.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(30 630.1 298.3)"/>
+      <ellipse cx="624.2" cy="313.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-29 624.2 313.3)"/>
+      <ellipse cx="630.2" cy="328.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(19 630.2 328.3)"/>
+      <ellipse cx="624.1" cy="343.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-22 624.1 343.4)"/>
+      <ellipse cx="630.0" cy="358.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(33 630.0 358.4)"/>
+    </g>
+    <g class="willow" style="transform-origin:636px 211px;animation-duration:5.06s;animation-delay:-2.59s">
+      <path d="M636 211 q-3 82 -2 164" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="639.0" cy="211.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(19 639.0 211.4)"/>
+      <ellipse cx="632.5" cy="226.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-25 632.5 226.3)"/>
+      <ellipse cx="638.1" cy="241.2" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(27 638.1 241.2)"/>
+      <ellipse cx="631.8" cy="256.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-30 631.8 256.1)"/>
+      <ellipse cx="637.5" cy="270.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(31 637.5 270.9)"/>
+      <ellipse cx="631.2" cy="285.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-20 631.2 285.8)"/>
+      <ellipse cx="637.1" cy="300.7" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(22 637.1 300.7)"/>
+      <ellipse cx="631.0" cy="315.6" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-31 631.0 315.6)"/>
+      <ellipse cx="637.0" cy="330.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(19 637.0 330.5)"/>
+      <ellipse cx="631.0" cy="345.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-22 631.0 345.3)"/>
+      <ellipse cx="637.1" cy="360.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(29 637.1 360.2)"/>
+    </g>
+    <g class="willow" style="transform-origin:645px 168px;animation-duration:3.94s;animation-delay:-2.41s">
+      <path d="M645 168 q7 110 4 221" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="648.4" cy="168.2" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(25 648.4 168.2)"/>
+      <ellipse cx="643.3" cy="182.9" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-31 643.3 182.9)"/>
+      <ellipse cx="650.1" cy="197.6" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(33 650.1 197.6)"/>
+      <ellipse cx="644.8" cy="212.3" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-30 644.8 212.3)"/>
+      <ellipse cx="651.4" cy="227.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(19 651.4 227.0)"/>
+      <ellipse cx="645.9" cy="241.7" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-22 645.9 241.7)"/>
+      <ellipse cx="652.4" cy="256.4" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(34 652.4 256.4)"/>
+      <ellipse cx="646.7" cy="271.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-30 646.7 271.1)"/>
+      <ellipse cx="653.0" cy="285.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(18 653.0 285.8)"/>
+      <ellipse cx="647.2" cy="300.5" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-27 647.2 300.5)"/>
+      <ellipse cx="653.3" cy="315.2" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(28 653.3 315.2)"/>
+      <ellipse cx="647.3" cy="329.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-27 647.3 329.9)"/>
+      <ellipse cx="653.2" cy="344.6" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(34 653.2 344.6)"/>
+      <ellipse cx="647.1" cy="359.3" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-18 647.1 359.3)"/>
+      <ellipse cx="652.8" cy="374.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(26 652.8 374.0)"/>
+    </g>
+    <g class="willow" style="transform-origin:657px 190px;animation-duration:3.66s;animation-delay:-1.26s">
+      <path d="M657 190 q0 137 0 274" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="659.6" cy="189.7" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(30 659.6 189.7)"/>
+      <ellipse cx="653.6" cy="204.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-23 653.6 204.2)"/>
+      <ellipse cx="659.6" cy="218.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(33 659.6 218.6)"/>
+      <ellipse cx="653.6" cy="233.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-31 653.6 233.0)"/>
+      <ellipse cx="659.6" cy="247.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(32 659.6 247.4)"/>
+      <ellipse cx="653.6" cy="261.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-18 653.6 261.8)"/>
+      <ellipse cx="659.6" cy="276.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(15 659.6 276.2)"/>
+      <ellipse cx="653.6" cy="290.7" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-19 653.6 290.7)"/>
+      <ellipse cx="659.6" cy="305.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(18 659.6 305.1)"/>
+      <ellipse cx="653.6" cy="319.5" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-30 653.6 319.5)"/>
+      <ellipse cx="659.6" cy="333.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(22 659.6 333.9)"/>
+      <ellipse cx="653.6" cy="348.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-26 653.6 348.3)"/>
+      <ellipse cx="659.6" cy="362.7" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(17 659.6 362.7)"/>
+      <ellipse cx="653.6" cy="377.2" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-20 653.6 377.2)"/>
+      <ellipse cx="659.6" cy="391.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(25 659.6 391.6)"/>
+      <ellipse cx="653.6" cy="406.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-30 653.6 406.0)"/>
+      <ellipse cx="659.6" cy="420.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(24 659.6 420.4)"/>
+      <ellipse cx="653.6" cy="434.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-25 653.6 434.8)"/>
+      <ellipse cx="659.6" cy="449.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(29 659.6 449.2)"/>
+    </g>
+    <g class="willow" style="transform-origin:668px 158px;animation-duration:4.74s;animation-delay:-4.38s">
+      <path d="M668 158 q8 146 5 291" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="671.3" cy="158.2" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(33 671.3 158.2)"/>
+      <ellipse cx="666.1" cy="172.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-18 666.1 172.8)"/>
+      <ellipse cx="672.8" cy="187.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(21 672.8 187.4)"/>
+      <ellipse cx="667.5" cy="201.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-24 667.5 201.9)"/>
+      <ellipse cx="674.2" cy="216.5" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(31 674.2 216.5)"/>
+      <ellipse cx="668.8" cy="231.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-18 668.8 231.0)"/>
+      <ellipse cx="675.3" cy="245.6" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(28 675.3 245.6)"/>
+      <ellipse cx="669.7" cy="260.2" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-34 669.7 260.2)"/>
+      <ellipse cx="676.1" cy="274.7" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(23 676.1 274.7)"/>
+      <ellipse cx="670.5" cy="289.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-35 670.5 289.3)"/>
+      <ellipse cx="676.8" cy="303.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(18 676.8 303.9)"/>
+      <ellipse cx="671.0" cy="318.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-25 671.0 318.4)"/>
+      <ellipse cx="677.2" cy="333.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(22 677.2 333.0)"/>
+      <ellipse cx="671.3" cy="347.5" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-15 671.3 347.5)"/>
+      <ellipse cx="677.3" cy="362.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(24 677.3 362.1)"/>
+      <ellipse cx="671.3" cy="376.7" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-25 671.3 376.7)"/>
+      <ellipse cx="677.2" cy="391.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(17 677.2 391.2)"/>
+      <ellipse cx="671.1" cy="405.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-20 671.1 405.8)"/>
+      <ellipse cx="676.9" cy="420.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(17 676.9 420.3)"/>
+      <ellipse cx="670.7" cy="434.9" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-20 670.7 434.9)"/>
+    </g>
+    <g class="willow" style="transform-origin:682px 174px;animation-duration:4.09s;animation-delay:-2.68s">
+      <path d="M682 174 q1 146 1 292" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="684.5" cy="174.1" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(29 684.5 174.1)"/>
+      <ellipse cx="678.7" cy="188.7" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-31 678.7 188.7)"/>
+      <ellipse cx="684.8" cy="203.3" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(20 684.8 203.3)"/>
+      <ellipse cx="678.9" cy="217.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-31 678.9 217.9)"/>
+      <ellipse cx="685.0" cy="232.5" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(16 685.0 232.5)"/>
+      <ellipse cx="679.1" cy="247.1" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-24 679.1 247.1)"/>
+      <ellipse cx="685.2" cy="261.6" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(23 685.2 261.6)"/>
+      <ellipse cx="679.3" cy="276.2" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-27 679.3 276.2)"/>
+      <ellipse cx="685.3" cy="290.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(34 685.3 290.8)"/>
+      <ellipse cx="679.4" cy="305.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-20 679.4 305.4)"/>
+      <ellipse cx="685.4" cy="320.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(28 685.4 320.0)"/>
+      <ellipse cx="679.5" cy="334.6" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-19 679.5 334.6)"/>
+      <ellipse cx="685.5" cy="349.2" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(28 685.5 349.2)"/>
+      <ellipse cx="679.5" cy="363.8" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-35 679.5 363.8)"/>
+      <ellipse cx="685.5" cy="378.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(30 685.5 378.4)"/>
+      <ellipse cx="679.5" cy="393.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-19 679.5 393.0)"/>
+      <ellipse cx="685.5" cy="407.6" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(34 685.5 407.6)"/>
+      <ellipse cx="679.5" cy="422.2" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-28 679.5 422.2)"/>
+      <ellipse cx="685.5" cy="436.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(33 685.5 436.8)"/>
+      <ellipse cx="679.4" cy="451.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-21 679.4 451.4)"/>
+    </g>
+    <g class="willow" style="transform-origin:692px 187px;animation-duration:4.60s;animation-delay:-2.02s">
+      <path d="M692 187 q10 128 6 256" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="695.2" cy="186.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(32 695.2 186.6)"/>
+      <ellipse cx="690.3" cy="200.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-24 690.3 200.8)"/>
+      <ellipse cx="697.2" cy="215.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(32 697.2 215.0)"/>
+      <ellipse cx="692.1" cy="229.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-21 692.1 229.3)"/>
+      <ellipse cx="698.9" cy="243.5" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(16 698.9 243.5)"/>
+      <ellipse cx="693.5" cy="257.7" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-24 693.5 257.7)"/>
+      <ellipse cx="700.2" cy="271.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(34 700.2 271.9)"/>
+      <ellipse cx="694.7" cy="286.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-20 694.7 286.1)"/>
+      <ellipse cx="701.1" cy="300.4" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(21 701.1 300.4)"/>
+      <ellipse cx="695.5" cy="314.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-22 695.5 314.6)"/>
+      <ellipse cx="701.8" cy="328.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(25 701.8 328.8)"/>
+      <ellipse cx="696.0" cy="343.0" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-31 696.0 343.0)"/>
+      <ellipse cx="702.1" cy="357.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(18 702.1 357.3)"/>
+      <ellipse cx="696.1" cy="371.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-23 696.1 371.5)"/>
+      <ellipse cx="702.1" cy="385.7" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(17 702.1 385.7)"/>
+      <ellipse cx="695.9" cy="399.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-32 695.9 399.9)"/>
+      <ellipse cx="701.7" cy="414.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(23 701.7 414.1)"/>
+      <ellipse cx="695.4" cy="428.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-18 695.4 428.4)"/>
+    </g>
+    <g class="willow" style="transform-origin:704px 130px;animation-duration:5.16s;animation-delay:-3.14s">
+      <path d="M704 130 q-7 138 -4 275" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="707.5" cy="130.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(25 707.5 130.0)"/>
+      <ellipse cx="700.7" cy="144.5" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-32 700.7 144.5)"/>
+      <ellipse cx="706.0" cy="159.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(32 706.0 159.0)"/>
+      <ellipse cx="699.4" cy="173.5" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-33 699.4 173.5)"/>
+      <ellipse cx="704.9" cy="188.0" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(29 704.9 188.0)"/>
+      <ellipse cx="698.4" cy="202.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-16 698.4 202.4)"/>
+      <ellipse cx="703.9" cy="216.9" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(34 703.9 216.9)"/>
+      <ellipse cx="697.5" cy="231.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-26 697.5 231.4)"/>
+      <ellipse cx="703.2" cy="245.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(28 703.2 245.9)"/>
+      <ellipse cx="696.9" cy="260.4" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-25 696.9 260.4)"/>
+      <ellipse cx="702.7" cy="274.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(30 702.7 274.9)"/>
+      <ellipse cx="696.5" cy="289.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-26 696.5 289.4)"/>
+      <ellipse cx="702.4" cy="303.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(16 702.4 303.9)"/>
+      <ellipse cx="696.3" cy="318.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-20 696.3 318.4)"/>
+      <ellipse cx="702.3" cy="332.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(20 702.3 332.8)"/>
+      <ellipse cx="696.4" cy="347.3" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-20 696.4 347.3)"/>
+      <ellipse cx="702.5" cy="361.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(24 702.5 361.8)"/>
+      <ellipse cx="696.6" cy="376.3" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-17 696.6 376.3)"/>
+      <ellipse cx="702.8" cy="390.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(21 702.8 390.8)"/>
+    </g>
+    <g class="willow" style="transform-origin:714px 132px;animation-duration:4.84s;animation-delay:-1.52s">
+      <path d="M714 132 q-7 94 -4 188" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="716.8" cy="131.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(25 716.8 131.8)"/>
+      <ellipse cx="709.8" cy="146.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-34 709.8 146.3)"/>
+      <ellipse cx="714.8" cy="160.7" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(29 714.8 160.7)"/>
+      <ellipse cx="708.0" cy="175.2" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-21 708.0 175.2)"/>
+      <ellipse cx="713.3" cy="189.7" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(30 713.3 189.7)"/>
+      <ellipse cx="706.7" cy="204.1" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-26 706.7 204.1)"/>
+      <ellipse cx="712.3" cy="218.6" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(34 712.3 218.6)"/>
+      <ellipse cx="705.9" cy="233.1" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-17 705.9 233.1)"/>
+      <ellipse cx="711.7" cy="247.5" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(35 711.7 247.5)"/>
+      <ellipse cx="705.6" cy="262.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-23 705.6 262.0)"/>
+      <ellipse cx="711.6" cy="276.5" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(34 711.6 276.5)"/>
+      <ellipse cx="705.8" cy="290.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-18 705.8 290.9)"/>
+      <ellipse cx="712.0" cy="305.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(34 712.0 305.4)"/>
+    </g>
+    <g class="willow" style="transform-origin:724px 130px;animation-duration:4.30s;animation-delay:-4.38s">
+      <path d="M724 130 q-10 102 -6 205" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="727.2" cy="130.0" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(15 727.2 130.0)"/>
+      <ellipse cx="719.9" cy="144.6" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-24 719.9 144.6)"/>
+      <ellipse cx="724.8" cy="159.3" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(23 724.8 159.3)"/>
+      <ellipse cx="717.8" cy="173.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-32 717.8 173.9)"/>
+      <ellipse cx="722.9" cy="188.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(32 722.9 188.5)"/>
+      <ellipse cx="716.1" cy="203.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-29 716.1 203.1)"/>
+      <ellipse cx="721.5" cy="217.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(21 721.5 217.8)"/>
+      <ellipse cx="715.1" cy="232.4" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-23 715.1 232.4)"/>
+      <ellipse cx="720.7" cy="247.0" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(17 720.7 247.0)"/>
+      <ellipse cx="714.5" cy="261.6" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-30 714.5 261.6)"/>
+      <ellipse cx="720.4" cy="276.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(21 720.4 276.3)"/>
+      <ellipse cx="714.5" cy="290.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-28 714.5 290.9)"/>
+      <ellipse cx="720.7" cy="305.5" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(24 720.7 305.5)"/>
+      <ellipse cx="715.1" cy="320.2" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-31 715.1 320.2)"/>
+    </g>
+    <g class="willow" style="transform-origin:733px 181px;animation-duration:5.13s;animation-delay:-2.77s">
+      <path d="M733 181 q4 105 3 210" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="736.4" cy="180.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(16 736.4 180.9)"/>
+      <ellipse cx="730.9" cy="194.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-24 730.9 194.9)"/>
+      <ellipse cx="737.4" cy="208.9" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(28 737.4 208.9)"/>
+      <ellipse cx="731.9" cy="222.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-33 731.9 222.9)"/>
+      <ellipse cx="738.3" cy="236.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(18 738.3 236.9)"/>
+      <ellipse cx="732.6" cy="250.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-21 732.6 250.9)"/>
+      <ellipse cx="738.9" cy="264.9" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(23 738.9 264.9)"/>
+      <ellipse cx="733.1" cy="278.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-26 733.1 278.9)"/>
+      <ellipse cx="739.3" cy="292.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(28 739.3 292.9)"/>
+      <ellipse cx="733.4" cy="306.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-33 733.4 306.9)"/>
+      <ellipse cx="739.5" cy="320.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(19 739.5 320.9)"/>
+      <ellipse cx="733.5" cy="334.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-35 733.5 334.9)"/>
+      <ellipse cx="739.5" cy="348.9" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(18 739.5 348.9)"/>
+      <ellipse cx="733.4" cy="362.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-18 733.4 362.9)"/>
+      <ellipse cx="739.2" cy="376.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(21 739.2 376.9)"/>
+    </g>
+    <g class="willow" style="transform-origin:743px 130px;animation-duration:4.04s;animation-delay:-3.73s">
+      <path d="M743 130 q-2 140 -1 281" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="746.4" cy="130.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(22 746.4 130.0)"/>
+      <ellipse cx="740.2" cy="144.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-26 740.2 144.0)"/>
+      <ellipse cx="745.9" cy="158.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(26 745.9 158.1)"/>
+      <ellipse cx="739.7" cy="172.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-32 739.7 172.1)"/>
+      <ellipse cx="745.5" cy="186.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(23 745.5 186.1)"/>
+      <ellipse cx="739.4" cy="200.1" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-24 739.4 200.1)"/>
+      <ellipse cx="745.2" cy="214.2" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(18 745.2 214.2)"/>
+      <ellipse cx="739.1" cy="228.2" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-30 739.1 228.2)"/>
+      <ellipse cx="745.0" cy="242.2" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(34 745.0 242.2)"/>
+      <ellipse cx="738.9" cy="256.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-16 738.9 256.3)"/>
+      <ellipse cx="744.8" cy="270.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(34 744.8 270.3)"/>
+      <ellipse cx="738.7" cy="284.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-24 738.7 284.3)"/>
+      <ellipse cx="744.7" cy="298.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(31 744.7 298.4)"/>
+      <ellipse cx="738.6" cy="312.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-25 738.6 312.4)"/>
+      <ellipse cx="744.6" cy="326.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(34 744.6 326.4)"/>
+      <ellipse cx="738.6" cy="340.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-28 738.6 340.4)"/>
+      <ellipse cx="744.7" cy="354.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(24 744.7 354.5)"/>
+      <ellipse cx="738.7" cy="368.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-16 738.7 368.5)"/>
+      <ellipse cx="744.8" cy="382.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(20 744.8 382.5)"/>
+      <ellipse cx="738.8" cy="396.6" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-28 738.8 396.6)"/>
+    </g>
+    <g class="willow" style="transform-origin:756px 162px;animation-duration:4.88s;animation-delay:-0.50s">
+      <path d="M756 162 q0 108 0 216" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="758.5" cy="162.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(27 758.5 162.3)"/>
+      <ellipse cx="752.6" cy="176.6" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-31 752.6 176.6)"/>
+      <ellipse cx="758.6" cy="191.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(21 758.6 191.0)"/>
+      <ellipse cx="752.7" cy="205.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-34 752.7 205.4)"/>
+      <ellipse cx="758.7" cy="219.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(33 758.7 219.8)"/>
+      <ellipse cx="752.8" cy="234.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-20 752.8 234.1)"/>
+      <ellipse cx="758.8" cy="248.5" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(29 758.8 248.5)"/>
+      <ellipse cx="752.8" cy="262.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-19 752.8 262.9)"/>
+      <ellipse cx="758.9" cy="277.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(28 758.9 277.3)"/>
+      <ellipse cx="752.9" cy="291.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-28 752.9 291.6)"/>
+      <ellipse cx="758.9" cy="306.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(20 758.9 306.0)"/>
+      <ellipse cx="752.9" cy="320.4" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-29 752.9 320.4)"/>
+      <ellipse cx="758.9" cy="334.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(19 758.9 334.8)"/>
+      <ellipse cx="752.9" cy="349.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-30 752.9 349.1)"/>
+      <ellipse cx="758.8" cy="363.5" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(19 758.8 363.5)"/>
+    </g>
+    <g class="willow" style="transform-origin:766px 186px;animation-duration:3.69s;animation-delay:-3.80s">
+      <path d="M766 186 q-8 92 -5 185" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="769.1" cy="185.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(27 769.1 185.6)"/>
+      <ellipse cx="761.9" cy="199.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-33 761.9 199.8)"/>
+      <ellipse cx="766.9" cy="214.0" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(33 766.9 214.0)"/>
+      <ellipse cx="760.1" cy="228.2" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-18 760.1 228.2)"/>
+      <ellipse cx="765.3" cy="242.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(15 765.3 242.4)"/>
+      <ellipse cx="758.7" cy="256.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-23 758.7 256.6)"/>
+      <ellipse cx="764.2" cy="270.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(19 764.2 270.8)"/>
+      <ellipse cx="757.8" cy="285.0" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-29 757.8 285.0)"/>
+      <ellipse cx="763.6" cy="299.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(35 763.6 299.2)"/>
+      <ellipse cx="757.5" cy="313.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-22 757.5 313.4)"/>
+      <ellipse cx="763.5" cy="327.6" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(30 763.5 327.6)"/>
+      <ellipse cx="757.7" cy="341.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-32 757.7 341.8)"/>
+      <ellipse cx="764.0" cy="356.0" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(24 764.0 356.0)"/>
+    </g>
+    <g class="willow" style="transform-origin:776px 148px;animation-duration:3.47s;animation-delay:-4.82s">
+      <path d="M776 148 q-2 147 -1 293" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="779.5" cy="148.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(30 779.5 148.1)"/>
+      <ellipse cx="773.3" cy="162.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-17 773.3 162.8)"/>
+      <ellipse cx="779.0" cy="177.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(19 779.0 177.5)"/>
+      <ellipse cx="772.8" cy="192.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-24 772.8 192.1)"/>
+      <ellipse cx="778.7" cy="206.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(16 778.7 206.8)"/>
+      <ellipse cx="772.5" cy="221.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-31 772.5 221.4)"/>
+      <ellipse cx="778.3" cy="236.1" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(16 778.3 236.1)"/>
+      <ellipse cx="772.2" cy="250.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-31 772.2 250.8)"/>
+      <ellipse cx="778.1" cy="265.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(30 778.1 265.4)"/>
+      <ellipse cx="772.0" cy="280.1" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-22 772.0 280.1)"/>
+      <ellipse cx="777.9" cy="294.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(16 777.9 294.8)"/>
+      <ellipse cx="771.9" cy="309.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-29 771.9 309.4)"/>
+      <ellipse cx="777.8" cy="324.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(21 777.8 324.1)"/>
+      <ellipse cx="771.8" cy="338.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-27 771.8 338.8)"/>
+      <ellipse cx="777.8" cy="353.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(34 777.8 353.4)"/>
+      <ellipse cx="771.8" cy="368.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-17 771.8 368.1)"/>
+      <ellipse cx="777.8" cy="382.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(24 777.8 382.8)"/>
+      <ellipse cx="771.8" cy="397.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-31 771.8 397.4)"/>
+      <ellipse cx="777.9" cy="412.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(31 777.9 412.1)"/>
+      <ellipse cx="772.0" cy="426.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-19 772.0 426.8)"/>
+    </g>
+    <g class="willow" style="transform-origin:789px 186px;animation-duration:4.54s;animation-delay:-1.64s">
+      <path d="M789 186 q-1 133 -0 266" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="792.2" cy="185.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(31 792.2 185.8)"/>
+      <ellipse cx="786.1" cy="200.6" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-25 786.1 200.6)"/>
+      <ellipse cx="792.0" cy="215.4" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(20 792.0 215.4)"/>
+      <ellipse cx="785.9" cy="230.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-25 785.9 230.1)"/>
+      <ellipse cx="791.9" cy="244.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(18 791.9 244.9)"/>
+      <ellipse cx="785.8" cy="259.7" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-17 785.8 259.7)"/>
+      <ellipse cx="791.8" cy="274.5" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(17 791.8 274.5)"/>
+      <ellipse cx="785.7" cy="289.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-35 785.7 289.2)"/>
+      <ellipse cx="791.7" cy="304.0" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(18 791.7 304.0)"/>
+      <ellipse cx="785.7" cy="318.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-27 785.7 318.8)"/>
+      <ellipse cx="791.6" cy="333.6" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(30 791.6 333.6)"/>
+      <ellipse cx="785.6" cy="348.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-28 785.6 348.3)"/>
+      <ellipse cx="791.6" cy="363.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(21 791.6 363.1)"/>
+      <ellipse cx="785.6" cy="377.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-22 785.6 377.9)"/>
+      <ellipse cx="791.6" cy="392.6" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(19 791.6 392.6)"/>
+      <ellipse cx="785.6" cy="407.4" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-20 785.6 407.4)"/>
+      <ellipse cx="791.6" cy="422.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(19 791.6 422.2)"/>
+      <ellipse cx="785.7" cy="437.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-35 785.7 437.0)"/>
+    </g>
+    <g class="willow" style="transform-origin:799px 185px;animation-duration:5.38s;animation-delay:-0.51s">
+      <path d="M799 185 q8 124 5 248" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="802.3" cy="184.7" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(20 802.3 184.7)"/>
+      <ellipse cx="797.2" cy="199.3" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-22 797.2 199.3)"/>
+      <ellipse cx="804.0" cy="213.9" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(20 804.0 213.9)"/>
+      <ellipse cx="798.7" cy="228.4" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-34 798.7 228.4)"/>
+      <ellipse cx="805.3" cy="243.0" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(34 805.3 243.0)"/>
+      <ellipse cx="799.9" cy="257.6" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-24 799.9 257.6)"/>
+      <ellipse cx="806.4" cy="272.2" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(17 806.4 272.2)"/>
+      <ellipse cx="800.8" cy="286.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-27 800.8 286.8)"/>
+      <ellipse cx="807.2" cy="301.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(22 807.2 301.4)"/>
+      <ellipse cx="801.4" cy="316.0" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-16 801.4 316.0)"/>
+      <ellipse cx="807.6" cy="330.6" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(33 807.6 330.6)"/>
+      <ellipse cx="801.8" cy="345.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-31 801.8 345.1)"/>
+      <ellipse cx="807.8" cy="359.7" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(22 807.8 359.7)"/>
+      <ellipse cx="801.8" cy="374.3" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-17 801.8 374.3)"/>
+      <ellipse cx="807.7" cy="388.9" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(26 807.7 388.9)"/>
+      <ellipse cx="801.5" cy="403.5" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-31 801.5 403.5)"/>
+      <ellipse cx="807.2" cy="418.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(18 807.2 418.1)"/>
+    </g>
+    <g class="willow" style="transform-origin:812px 192px;animation-duration:5.37s;animation-delay:-3.34s">
+      <path d="M812 192 q9 95 5 191" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="814.6" cy="191.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(21 814.6 191.8)"/>
+      <ellipse cx="809.9" cy="206.5" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-22 809.9 206.5)"/>
+      <ellipse cx="817.1" cy="221.2" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(32 817.1 221.2)"/>
+      <ellipse cx="812.1" cy="235.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-22 812.1 235.8)"/>
+      <ellipse cx="819.0" cy="250.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(19 819.0 250.5)"/>
+      <ellipse cx="813.7" cy="265.2" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-23 813.7 265.2)"/>
+      <ellipse cx="820.3" cy="279.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(23 820.3 279.8)"/>
+      <ellipse cx="814.7" cy="294.5" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-24 814.7 294.5)"/>
+      <ellipse cx="820.9" cy="309.2" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(16 820.9 309.2)"/>
+      <ellipse cx="815.1" cy="323.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-17 815.1 323.8)"/>
+      <ellipse cx="821.0" cy="338.5" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(22 821.0 338.5)"/>
+      <ellipse cx="814.9" cy="353.2" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-18 814.9 353.2)"/>
+      <ellipse cx="820.5" cy="367.8" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(18 820.5 367.8)"/>
+    </g>
+    <g class="willow" style="transform-origin:823px 224px;animation-duration:3.63s;animation-delay:-0.63s">
+      <path d="M823 224 q10 148 6 295" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="826.0" cy="224.4" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(25 826.0 224.4)"/>
+      <ellipse cx="820.9" cy="238.4" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-17 820.9 238.4)"/>
+      <ellipse cx="827.7" cy="252.5" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(29 827.7 252.5)"/>
+      <ellipse cx="822.5" cy="266.5" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-28 822.5 266.5)"/>
+      <ellipse cx="829.2" cy="280.6" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(27 829.2 280.6)"/>
+      <ellipse cx="823.8" cy="294.6" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-19 823.8 294.6)"/>
+      <ellipse cx="830.4" cy="308.7" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(26 830.4 308.7)"/>
+      <ellipse cx="824.9" cy="322.7" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-18 824.9 322.7)"/>
+      <ellipse cx="831.4" cy="336.8" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(20 831.4 336.8)"/>
+      <ellipse cx="825.8" cy="350.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(-33 825.8 350.8)"/>
+      <ellipse cx="832.1" cy="364.9" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(32 832.1 364.9)"/>
+      <ellipse cx="826.4" cy="378.9" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-28 826.4 378.9)"/>
+      <ellipse cx="832.6" cy="393.0" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(27 832.6 393.0)"/>
+      <ellipse cx="826.7" cy="407.0" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-28 826.7 407.0)"/>
+      <ellipse cx="832.8" cy="421.1" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(21 832.8 421.1)"/>
+      <ellipse cx="826.8" cy="435.1" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-28 826.8 435.1)"/>
+      <ellipse cx="832.8" cy="449.2" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(24 832.8 449.2)"/>
+      <ellipse cx="826.7" cy="463.2" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-35 826.7 463.2)"/>
+      <ellipse cx="832.6" cy="477.3" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(24 832.6 477.3)"/>
+      <ellipse cx="826.4" cy="491.3" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-31 826.4 491.3)"/>
+      <ellipse cx="832.1" cy="505.4" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(31 832.1 505.4)"/>
+    </g>
+    <g class="willow" style="transform-origin:832px 189px;animation-duration:4.97s;animation-delay:-2.52s">
+      <path d="M832 189 q-9 102 -6 205" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="835.4" cy="188.7" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(18 835.4 188.7)"/>
+      <ellipse cx="828.1" cy="203.3" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-21 828.1 203.3)"/>
+      <ellipse cx="833.0" cy="217.9" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(17 833.0 217.9)"/>
+      <ellipse cx="826.0" cy="232.6" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-33 826.0 232.6)"/>
+      <ellipse cx="831.2" cy="247.2" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(31 831.2 247.2)"/>
+      <ellipse cx="824.5" cy="261.8" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-35 824.5 261.8)"/>
+      <ellipse cx="829.9" cy="276.5" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(31 829.9 276.5)"/>
+      <ellipse cx="823.4" cy="291.1" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-21 823.4 291.1)"/>
+      <ellipse cx="829.1" cy="305.7" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(31 829.1 305.7)"/>
+      <ellipse cx="822.9" cy="320.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-29 822.9 320.3)"/>
+      <ellipse cx="828.8" cy="335.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(27 828.8 335.0)"/>
+      <ellipse cx="822.9" cy="349.6" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(-33 822.9 349.6)"/>
+      <ellipse cx="829.1" cy="364.2" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(18 829.1 364.2)"/>
+      <ellipse cx="823.4" cy="378.9" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-33 823.4 378.9)"/>
+    </g>
+    <g class="willow" style="transform-origin:844px 179px;animation-duration:3.64s;animation-delay:-2.02s">
+      <path d="M844 179 q4 103 2 206" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="847.5" cy="179.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(33 847.5 179.0)"/>
+      <ellipse cx="842.0" cy="193.7" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-17 842.0 193.7)"/>
+      <ellipse cx="848.4" cy="208.4" rx="2.2" ry="6.5" fill="#a9c77f" transform="rotate(28 848.4 208.4)"/>
+      <ellipse cx="842.8" cy="223.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-26 842.8 223.1)"/>
+      <ellipse cx="849.1" cy="237.8" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(33 849.1 237.8)"/>
+      <ellipse cx="843.4" cy="252.5" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-28 843.4 252.5)"/>
+      <ellipse cx="849.6" cy="267.2" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(20 849.6 267.2)"/>
+      <ellipse cx="843.8" cy="281.9" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-27 843.8 281.9)"/>
+      <ellipse cx="849.9" cy="296.6" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(24 849.9 296.6)"/>
+      <ellipse cx="844.0" cy="311.3" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-21 844.0 311.3)"/>
+      <ellipse cx="850.0" cy="326.0" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(21 850.0 326.0)"/>
+      <ellipse cx="844.0" cy="340.7" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-32 844.0 340.7)"/>
+      <ellipse cx="849.9" cy="355.4" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(33 849.9 355.4)"/>
+      <ellipse cx="843.8" cy="370.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-30 843.8 370.1)"/>
+    </g>
+    <g class="willow" style="transform-origin:857px 195px;animation-duration:5.17s;animation-delay:-0.66s">
+      <path d="M857 195 q2 113 1 227" stroke="#6f8a5e" stroke-width="1.2" fill="none"/>
+      <ellipse cx="859.5" cy="194.6" rx="2.2" ry="6.5" fill="#7f9668" transform="rotate(16 859.5 194.6)"/>
+      <ellipse cx="853.8" cy="208.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-22 853.8 208.8)"/>
+      <ellipse cx="860.1" cy="222.9" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(26 860.1 222.9)"/>
+      <ellipse cx="854.3" cy="237.1" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-21 854.3 237.1)"/>
+      <ellipse cx="860.5" cy="251.3" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(27 860.5 251.3)"/>
+      <ellipse cx="854.6" cy="265.5" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-18 854.6 265.5)"/>
+      <ellipse cx="860.8" cy="279.7" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(20 860.8 279.7)"/>
+      <ellipse cx="854.9" cy="293.8" rx="2.2" ry="6.5" fill="#8fb36a" transform="rotate(-16 854.9 293.8)"/>
+      <ellipse cx="861.0" cy="308.0" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(23 861.0 308.0)"/>
+      <ellipse cx="855.1" cy="322.2" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-16 855.1 322.2)"/>
+      <ellipse cx="861.1" cy="336.4" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(33 861.1 336.4)"/>
+      <ellipse cx="855.2" cy="350.6" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(-27 855.2 350.6)"/>
+      <ellipse cx="861.1" cy="364.8" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(25 861.1 364.8)"/>
+      <ellipse cx="855.1" cy="378.9" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-18 855.1 378.9)"/>
+      <ellipse cx="861.1" cy="393.1" rx="2.2" ry="6.5" fill="#6f9a52" transform="rotate(26 861.1 393.1)"/>
+      <ellipse cx="855.0" cy="407.3" rx="2.2" ry="6.5" fill="#5d7a4a" transform="rotate(-20 855.0 407.3)"/>
+    </g>
+    <ellipse class="leaf-drift" cx="560" cy="200" rx="2.4" ry="6" fill="#5d7a4a" style="animation-delay:-0.0s;animation-duration:9.0s"/>
+    <ellipse class="leaf-drift" cx="560" cy="270" rx="2.4" ry="6" fill="#6f9a52" style="animation-delay:-2.7s;animation-duration:10.5s"/>
+    <ellipse class="leaf-drift" cx="560" cy="340" rx="2.4" ry="6" fill="#8fb36a" style="animation-delay:-5.4s;animation-duration:12.0s"/>
+    <ellipse class="leaf-drift" cx="560" cy="410" rx="2.4" ry="6" fill="#a9c77f" style="animation-delay:-8.1s;animation-duration:13.5s"/>
+  </g>
+  <rect x="721" y="122" width="8" height="392" fill="url(#wood)"/>
+  <rect x="584" y="300" width="282" height="8" fill="url(#wood)"/>
+  <rect x="554" y="514" width="342" height="16" rx="3" fill="#5a341c"/>
+  <!-- plant on the sill (like the inspo) -->
+  <path d="M800 514 L806 474 L846 474 L852 514 Z" fill="#e6dccb" stroke="#b9a98d" stroke-width="2"/>
+  <g class="plant" fill="#5d7a4a"><ellipse cx="812" cy="458" rx="10" ry="22" transform="rotate(-25 812 458)"/><ellipse cx="830" cy="448" rx="9" ry="26"/><ellipse cx="848" cy="458" rx="10" ry="22" transform="rotate(28 848 458)"/><ellipse cx="822" cy="430" rx="7" ry="16" transform="rotate(-10 822 430)"/></g>
+
+  <!-- ===== upper cabinets + hood over the cooking counter ===== -->
+  <g>
+    <rect x="975" y="80" width="190" height="242" rx="4" fill="url(#wood)"/><rect x="975" y="80" width="190" height="242" fill="url(#grain)"/>
+    <line x1="1070" y1="80" x2="1070" y2="322" stroke="#3d2312" stroke-width="3"/>
+    <rect x="1058" y="290" width="6" height="22" rx="3" fill="var(--brass)"/><rect x="1076" y="290" width="6" height="22" rx="3" fill="var(--brass)"/>
+    <rect x="1395" y="80" width="190" height="242" rx="4" fill="url(#wood)"/><rect x="1395" y="80" width="190" height="242" fill="url(#grain)"/>
+    <line x1="1490" y1="80" x2="1490" y2="322" stroke="#3d2312" stroke-width="3"/>
+    <rect x="1478" y="290" width="6" height="22" rx="3" fill="var(--brass)"/><rect x="1496" y="290" width="6" height="22" rx="3" fill="var(--brass)"/>
+    <path d="M1205 80 L1355 80 L1388 300 L1172 300 Z" fill="#7f9668"/>
+    <path d="M1205 80 L1225 80 L1200 300 L1172 300 Z" fill="#6b8256"/>
+    <rect x="1166" y="298" width="228" height="22" rx="4" fill="var(--brass)"/>
+    <rect x="1166" y="314" width="228" height="6" fill="var(--brass-dark)"/>
+  </g>
+
+  <!-- ===== pendant lights ===== -->
+  <g class="bulb">
+    <line x1="520" y1="0" x2="520" y2="190" stroke="#3d2312" stroke-width="3"/>
+    <circle cx="520" cy="250" r="140" fill="url(#glow)"/>
+    <rect x="508" y="186" width="24" height="14" rx="3" fill="var(--brass)"/>
+    <circle cx="520" cy="232" r="34" fill="#fbecc8"/><circle cx="510" cy="222" r="12" fill="#fff8e6"/>
+  </g>
+  <g class="bulb" style="animation-delay:2s">
+    <line x1="935" y1="0" x2="935" y2="190" stroke="#3d2312" stroke-width="3"/>
+    <circle cx="935" cy="250" r="140" fill="url(#glow)"/>
+    <rect x="923" y="186" width="24" height="14" rx="3" fill="var(--brass)"/>
+    <circle cx="935" cy="232" r="34" fill="#fbecc8"/><circle cx="925" cy="222" r="12" fill="#fff8e6"/>
+  </g>
+
+  <!-- ===== FRIDGE (far left) ===== -->
+  <g class="zone opens" id="fridgeZone" aria-label="Fridge: where you gather cold ingredients">
+    <rect class="hit" x="28" y="66" width="234" height="722" rx="12"/>
+    <rect x="40" y="80" width="210" height="110" rx="4" fill="url(#wood)"/><rect x="40" y="80" width="210" height="110" fill="url(#grain)"/>
+    <rect x="137" y="160" width="16" height="6" rx="3" fill="var(--brass)"/>
+    <!-- inside the fridge (hidden behind the doors until they open) -->
+    <rect x="40" y="200" width="210" height="578" rx="34" fill="#cfc2a6"/>
+    <rect x="52" y="212" width="186" height="554" rx="22" fill="#fbf6ea"/>
+    <rect class="fr-glow" x="52" y="212" width="186" height="554" rx="22" fill="#fffbe8"/>
+    <g class="deco" fill="#d9cdb2"><rect x="52" y="300" width="186" height="6"/><rect x="52" y="388" width="186" height="8"/><rect x="52" y="500" width="186" height="6"/><rect x="52" y="620" width="186" height="6"/></g>
+    <g class="deco">
+      <rect x="70" y="250" width="70" height="50" rx="6" fill="#d7e3ea"/>                       <!-- ice tray -->
+      <rect x="70" y="430" width="34" height="70" rx="6" fill="#ffffff" stroke="#cdbb98" stroke-width="2"/><rect x="76" y="422" width="22" height="12" rx="3" fill="#6d8fb3"/> <!-- milk -->
+      <rect x="116" y="474" width="64" height="26" rx="4" fill="#f6e3a0" stroke="#d6b65d" stroke-width="2"/> <!-- butter -->
+      <g fill="#f1e2c6" stroke="#cdb38c" stroke-width="2"><ellipse cx="80" cy="610" rx="10" ry="13"/><ellipse cx="102" cy="610" rx="10" ry="13"/><ellipse cx="124" cy="610" rx="10" ry="13"/></g> <!-- eggs -->
+      <rect x="150" y="572" width="70" height="48" rx="6" fill="#efc34f"/>                     <!-- cheese -->
+      <g fill="var(--tomato)"><circle cx="90" cy="700" r="14"/><circle cx="120" cy="704" r="12"/></g><ellipse cx="180" cy="702" rx="34" ry="14" fill="#6f9a52"/> <!-- produce -->
+    </g>
+    <!-- fridge doors: hinge on the left, so they swing toward the wall -->
+    <g class="door" style="transform-origin:40px 0">
+      <rect x="40" y="200" width="210" height="190" rx="30" fill="#f1e5cb" stroke="#8f7a55" stroke-width="3"/>
+      <rect x="52" y="212" width="38" height="170" rx="18" fill="#fff8ea" opacity=".6"/>
+      <rect x="222" y="250" width="10" height="100" rx="5" fill="var(--brass)"/>
+    </g>
+    <g class="door" style="transform-origin:40px 0">
+      <rect x="40" y="388" width="210" height="390" rx="30" fill="#f1e5cb" stroke="#8f7a55" stroke-width="3"/>
+      <rect x="52" y="400" width="38" height="366" rx="18" fill="#fff8ea" opacity=".6"/>
+      <rect x="222" y="420" width="10" height="160" rx="5" fill="var(--brass)"/>
+      <rect x="62" y="752" width="166" height="14" rx="4" fill="#b8a27c"/>
+    </g>
+  </g>
+
+  <!-- ===== PANTRY ===== -->
+  <g class="zone opens" id="pantryZone" aria-label="Pantry: where you gather dry ingredients">
+    <rect class="hit" x="262" y="66" width="216" height="722" rx="12"/>
+    <!-- inside the pantry -->
+    <rect x="270" y="80" width="200" height="690" rx="4" fill="#4a2b17"/>
+    <rect x="280" y="90" width="180" height="670" fill="#e9d9b8"/>
+    <g class="deco" fill="#a0673b"><rect x="280" y="230" width="180" height="10"/><rect x="280" y="380" width="180" height="10"/><rect x="280" y="530" width="180" height="10"/><rect x="280" y="680" width="180" height="10"/></g>
+    <g class="deco">
+      <rect x="292" y="180" width="34" height="50" rx="6" fill="#f3ead6" stroke="#bfae8c" stroke-width="2"/><rect x="292" y="172" width="34" height="12" rx="3" fill="#b58b55"/>
+      <rect x="336" y="170" width="34" height="60" rx="6" fill="#d8b46a" stroke="#bfae8c" stroke-width="2"/><rect x="336" y="162" width="34" height="12" rx="3" fill="#b58b55"/>
+      <rect x="384" y="186" width="60" height="44" rx="4" fill="#c6533a"/>                      <!-- tomato can -->
+      <rect x="296" y="300" width="56" height="80" rx="4" fill="#e7c86f"/><rect x="296" y="320" width="56" height="18" fill="#2f5b8a"/> <!-- pasta box -->
+      <path d="M372 380 L378 310 L432 310 L440 380 Z" fill="#f5efe2" stroke="#bfae8c" stroke-width="2"/> <!-- flour bag -->
+      <g fill="#8a5430"><rect x="294" y="490" width="22" height="40" rx="5"/><rect x="322" y="482" width="22" height="48" rx="5"/><rect x="350" y="494" width="22" height="36" rx="5"/></g> <!-- spices -->
+      <rect x="392" y="470" width="44" height="60" rx="8" fill="#5b3b23"/><rect x="398" y="462" width="32" height="12" rx="3" fill="#2b1d14"/> <!-- oil -->
+      <ellipse cx="330" cy="666" rx="40" ry="14" fill="#c9965a"/><ellipse cx="410" cy="664" rx="32" ry="16" fill="#e8d4a6"/>   <!-- onions + potatoes -->
+    </g>
+    <!-- left door hinges on the left, right door hinges on the right -->
+    <g class="door" style="transform-origin:270px 0">
+      <rect x="270" y="80" width="100" height="690" rx="4" fill="url(#wood)"/><rect x="270" y="80" width="100" height="690" fill="url(#grain)"/>
+      <rect x="286" y="100" width="70" height="300" rx="3" fill="none" stroke="#4a2b17" stroke-width="3" opacity=".6"/>
+      <rect x="286" y="420" width="70" height="330" rx="3" fill="none" stroke="#4a2b17" stroke-width="3" opacity=".6"/>
+      <rect x="358" y="380" width="6" height="60" rx="3" fill="var(--brass)"/>
+      <line x1="369" y1="80" x2="369" y2="770" stroke="#3d2312" stroke-width="2"/>
+    </g>
+    <g class="door" style="transform-origin:470px 0">
+      <rect x="370" y="80" width="100" height="690" rx="4" fill="url(#wood)"/><rect x="370" y="80" width="100" height="690" fill="url(#grain)"/>
+      <rect x="384" y="100" width="70" height="300" rx="3" fill="none" stroke="#4a2b17" stroke-width="3" opacity=".6"/>
+      <rect x="384" y="420" width="70" height="330" rx="3" fill="none" stroke="#4a2b17" stroke-width="3" opacity=".6"/>
+      <rect x="376" y="380" width="6" height="60" rx="3" fill="var(--brass)"/>
+      <line x1="371" y1="80" x2="371" y2="770" stroke="#3d2312" stroke-width="2"/>
+    </g>
+    <rect x="270" y="770" width="200" height="10" fill="#2e1a0d"/>
+  </g>
+
+  <!-- ===== base cabinets + counters ===== -->
+  <rect x="470" y="610" width="1110" height="160" fill="url(#wood)"/>
+  <rect x="470" y="610" width="1110" height="160" fill="url(#grain)"/>
+  <rect x="470" y="770" width="1110" height="10" fill="#2e1a0d"/>
+  <!-- prep counter drawers -->
+  <g stroke="#3d2312" stroke-width="3" fill="none">
+    <line x1="630" y1="612" x2="630" y2="770"/><line x1="800" y1="612" x2="800" y2="770"/><line x1="965" y1="612" x2="965" y2="770"/>
+    <line x1="470" y1="664" x2="630" y2="664"/><line x1="470" y1="716" x2="630" y2="716"/>
+    <line x1="1075" y1="612" x2="1075" y2="770"/><line x1="1490" y1="612" x2="1490" y2="770"/>
+  </g>
+  <g fill="var(--brass)">
+    <rect x="525" y="634" width="50" height="6" rx="3"/><rect x="525" y="686" width="50" height="6" rx="3"/><rect x="525" y="738" width="50" height="6" rx="3"/>
+    <rect x="785" y="640" width="6" height="30" rx="3"/><rect x="809" y="640" width="6" height="30" rx="3"/>
+    <rect x="950" y="640" width="6" height="30" rx="3"/><rect x="1060" y="640" width="6" height="30" rx="3"/>
+    <rect x="1475" y="640" width="6" height="30" rx="3"/><rect x="1500" y="640" width="6" height="30" rx="3"/>
+  </g>
+  <!-- stone counter tops (gap where the stove is) -->
+  <rect x="462" y="588" width="704" height="24" rx="3" fill="url(#granite)"/>
+  <rect x="1394" y="588" width="196" height="24" rx="3" fill="url(#granite)"/>
+  <rect x="462" y="588" width="704" height="4" fill="#9fb28c" opacity=".6"/>
+  <rect x="1394" y="588" width="196" height="4" fill="#9fb28c" opacity=".6"/>
+
+  <!-- ===== stove ===== -->
+  <rect x="1166" y="578" width="228" height="200" rx="6" fill="#efe3c8" stroke="#c7b38c" stroke-width="3"/>
+  <rect x="1166" y="578" width="228" height="12" fill="#2f2620"/>
+  <g fill="#3a2f27"><circle cx="1196" cy="616" r="9"/><circle cx="1234" cy="616" r="9"/><circle cx="1326" cy="616" r="9"/><circle cx="1364" cy="616" r="9"/></g>
+  <rect x="1186" y="640" width="188" height="122" rx="6" fill="#e2d3b3" stroke="#c7b38c" stroke-width="3"/>
+  <rect x="1212" y="664" width="136" height="64" rx="6" fill="#3a2f27"/>
+  <rect x="1210" y="646" width="140" height="8" rx="4" fill="var(--brass)"/>
+  <g id="stoveDeco">
+  <!-- pan + pot -->
+  <rect x="1196" y="556" width="96" height="24" rx="8" fill="#2b2b2e"/>
+  <rect x="1110" y="560" width="92" height="10" rx="5" fill="#2b2b2e"/>
+  <rect x="1306" y="508" width="72" height="72" rx="8" fill="#b84a2f"/>
+  <g class="lid"><rect x="1300" y="500" width="84" height="12" rx="6" fill="#9c3d25"/>
+  <rect x="1334" y="490" width="16" height="10" rx="4" fill="#3a2f27"/></g>
+  <g class="steam"><path d="M1220 548 c-10 -20 10 -30 0 -50"/><path d="M1244 548 c-10 -20 10 -30 0 -50"/><path d="M1268 548 c-10 -20 10 -30 0 -50"/></g>
+  </g>
+
+  <!-- cooking counter things -->
+  <rect x="1010" y="520" width="26" height="68" rx="8" fill="#6f7a3c" opacity=".9"/><rect x="1016" y="506" width="14" height="16" rx="3" fill="#3a2f27"/>
+  <rect x="1050" y="548" width="44" height="40" rx="8" fill="#f4ecdc" stroke="#cdbb98" stroke-width="2"/><rect x="1050" y="544" width="44" height="10" rx="4" fill="var(--walnut-light)"/>
+  <rect x="1440" y="530" width="44" height="58" rx="6" fill="#e6dccb" stroke="#b9a98d" stroke-width="2"/>
+  <g stroke="var(--walnut-light)" stroke-width="7" stroke-linecap="round"><line x1="1452" y1="530" x2="1444" y2="470"/><line x1="1464" y1="530" x2="1466" y2="460"/><line x1="1474" y1="530" x2="1486" y2="476"/></g>
+  <ellipse cx="1444" cy="468" rx="9" ry="13" fill="var(--walnut-light)"/>
+  <rect x="1510" y="540" width="46" height="48" rx="6" fill="#d7c8a6" stroke="#b9a98d" stroke-width="2"/><rect x="1506" y="532" width="54" height="12" rx="5" fill="var(--walnut)"/>
+
+
+  <!-- sunlight from the window -->
+  <polygon points="584,140 866,140 1040,610 700,610" fill="url(#beam)" pointer-events="none"/>
+
+  <!-- ===== PREP COUNTER zone ===== -->
+  <g class="zone" aria-label="Prep counter: chopping and measuring steps">
+    <rect class="hit" x="478" y="380" width="488" height="408" rx="12"/>
+  </g>
+  <!-- ===== COOKING COUNTER zone ===== -->
+  <g class="zone" aria-label="Cooking counter: stove steps">
+    <rect class="hit" x="970" y="66" width="622" height="722" rx="12"/>
+  </g>
+
+  <!-- ===== DINING TABLE (the last stop: serve) ===== -->
+  <g class="zone" aria-label="Dining table: serve the finished dish">
+    <rect class="hit" x="1598" y="200" width="294" height="588" rx="12"/>
+    <!-- painting of oranges, like the inspo (moved left so the lamp cord doesn't cross it) -->
+    <g transform="translate(1606 250) scale(.8) translate(-1668 -230)">
+    <rect x="1668" y="230" width="150" height="120" rx="3" fill="#b88a3e"/>
+    <rect x="1678" y="240" width="130" height="100" fill="#4b5048"/>
+    <path d="M1712 312 Q1743 336 1774 312 Z" fill="#e8e1d2"/>
+    <g fill="#e48a2a"><circle cx="1728" cy="304" r="11"/><circle cx="1748" cy="298" r="12"/><circle cx="1766" cy="305" r="10"/><circle cx="1740" cy="288" r="9"/></g>
+    <path d="M1760 290 q14 -14 26 -10" stroke="#3f5a35" stroke-width="4" fill="none"/>
+    </g>
+    <!-- pendant over the table -->
+    <g class="bulb" style="animation-delay:4s">
+      <line x1="1743" y1="0" x2="1743" y2="400" stroke="#3d2312" stroke-width="3"/>
+      <circle cx="1743" cy="450" r="130" fill="url(#glow)"/>
+      <rect x="1731" y="396" width="24" height="14" rx="3" fill="var(--brass)"/>
+      <circle cx="1743" cy="440" r="30" fill="#fbecc8"/><circle cx="1734" cy="431" r="10" fill="#fff8e6"/>
+    </g>
+    <!-- chairs -->
+    <g fill="#8a5430" stroke="#4a2b17" stroke-width="2">
+      <rect x="1606" y="560" width="12" height="220" rx="4"/><rect x="1606" y="668" width="58" height="12" rx="3"/><rect x="1654" y="680" width="10" height="100" rx="3"/>
+      <rect x="1606" y="580" width="12" height="70" rx="3" fill="#a0673b"/>
+      <rect x="1872" y="560" width="12" height="220" rx="4"/><rect x="1826" y="668" width="58" height="12" rx="3"/><rect x="1826" y="680" width="10" height="100" rx="3"/>
+    </g>
+    <!-- table -->
+    <rect x="1630" y="612" width="226" height="18" rx="5" fill="url(#wood)" stroke="#4a2b17" stroke-width="2"/>
+    <rect x="1646" y="630" width="14" height="150" fill="#6e4024"/><rect x="1826" y="630" width="14" height="150" fill="#6e4024"/>
+    <!-- plate, glass, flowers -->
+    <!-- place setting: placemat, plate, fork + knife -->
+    <rect x="1660" y="606" width="108" height="6" rx="3" fill="#b7c49f"/>
+    <ellipse cx="1714" cy="606" rx="40" ry="7" fill="#fbf6ea" stroke="#cdbb98" stroke-width="2"/>
+    <ellipse cx="1714" cy="605" rx="26" ry="4" fill="none" stroke="#e3d7bf" stroke-width="2"/>
+    <rect x="1664" y="596" width="4" height="14" rx="2" fill="#a8a29a"/><rect x="1661" y="592" width="10" height="7" rx="2" fill="#a8a29a"/>
+    <rect x="1760" y="592" width="4" height="18" rx="2" fill="#a8a29a"/>
+    <path d="M1782 576 L1798 576 L1795 608 L1785 608 Z" fill="#e8eef0" opacity=".9" stroke="#b9c3c6" stroke-width="2"/>
+    <rect x="1812" y="584" width="20" height="26" rx="6" fill="#e6dccb" stroke="#b9a98d" stroke-width="2"/>
+    <g stroke="#5d7a4a" stroke-width="3"><line x1="1822" y1="584" x2="1814" y2="556"/><line x1="1822" y1="584" x2="1824" y2="550"/><line x1="1822" y1="584" x2="1834" y2="560"/></g>
+    <g fill="#f3e7c8"><circle cx="1814" cy="554" r="6"/><circle cx="1824" cy="548" r="6"/><circle cx="1835" cy="558" r="6"/></g>
+  </g>
+
+  <!-- ===== COOKBOOK on its stand = pick a recipe ===== -->
+  <g class="clicky" id="openBook" tabindex="0" role="button" aria-label="Open the cookbook to pick a recipe">
+    <rect class="glow" x="514" y="428" width="144" height="168" rx="12"/>
+    <g class="lift">
+      <!-- wooden stand behind the book -->
+      <path d="M556 588 L572 452 L600 452 L616 588 Z" fill="#6e4024"/>
+      <!-- the closed cookbook: same green cover as the pop-up (238 x 324, scaled down) -->
+      <g id="smallCover">
+        <path d="M532 440 H636 Q640 440 640 444 V583 Q640 587 636 587 H532 Z" fill="#4f6b45" stroke="#3a5233" stroke-width="1.5"/>
+        <rect x="532" y="440" width="5" height="147" fill="#3a5233" opacity=".55"/>
+        <path d="M539 444.5 H633 Q635.5 444.5 635.5 447 V580 Q635.5 582.5 633 582.5 H539 Z" fill="none" stroke="#f4e9d2" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 2.4"/>
+        <text x="587" y="506" text-anchor="middle" style="font:700 15px var(--serif);fill:#e9c77e">Recipes</text>
+        <rect x="567" y="512" width="40" height="1.6" rx=".8" fill="#c9a04f"/>
+        <text x="587" y="525" text-anchor="middle" style="font:italic 400 6.5px var(--serif);fill:#f6ead0">Recipe Simulator</text>
+        <rect x="567" y="533" width="40" height="8" rx="4" fill="#f4e9d2" fill-opacity=".15"/>
+        <text x="587" y="539" text-anchor="middle" style="font:800 3.6px var(--body);letter-spacing:.5px;fill:#f4e9d2">CLICK TO OPEN</text>
+      </g>
+      <!-- ledge the book rests on -->
+      <rect x="520" y="580" width="132" height="10" rx="3" fill="#5a341c"/>
+    </g>
+  </g>
+
+
+
+  <rect width="1900" height="900" fill="url(#vignette)" pointer-events="none"/>
+  <!-- floor labels: the order the recipe moves through the kitchen -->
+  <g class="floor-tag" pointer-events="none">
+    <rect x="70" y="822" width="150" height="56" rx="8"/><text x="145" y="846">FRIDGE</text><text class="sub" x="145" y="867">ingredients</text>
+    <rect x="295" y="822" width="150" height="56" rx="8"/><text x="370" y="846">PANTRY</text><text class="sub" x="370" y="867">ingredients</text>
+    <rect x="640" y="822" width="170" height="56" rx="8"/><text x="725" y="846">PREP</text><text class="sub" x="725" y="867">chop &amp; measure</text>
+    <rect x="1195" y="822" width="170" height="56" rx="8"/><text x="1280" y="846">COOK</text><text class="sub" x="1280" y="867">stove steps</text>
+    <rect x="1668" y="822" width="150" height="56" rx="8"/><text x="1743" y="846">TABLE</text><text class="sub" x="1743" y="867">serve</text>
+  </g>
+</svg>
+<!-- ===== Gathering layer: drawn in the kitchen's own units, so it moves with the camera ===== -->
+<div class="worldbox" id="worldbox">
+  <!-- prep station: drawn in kitchen units on the left counter (x 480–1120, y 340–643) -->
+  <svg class="station" id="station" viewBox="480 340 640 303" aria-hidden="true" hidden>
+    <defs>
+      <linearGradient id="stSteel" x1="0" x2="1"><stop offset="0" stop-color="#9aa3aa"/><stop offset=".35" stop-color="#e3e8eb"/><stop offset=".55" stop-color="#f6f8f9"/><stop offset="1" stop-color="#a7b0b6"/></linearGradient>
+      <linearGradient id="stBowl" x1="0" x2="1"><stop offset="0" stop-color="#d9c8a4"/><stop offset=".35" stop-color="#f6ecd6"/><stop offset=".6" stop-color="#f1e5cb"/><stop offset="1" stop-color="#cdb994"/></linearGradient>
+      <linearGradient id="stWood" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#b47038"/></linearGradient>
+      <clipPath id="cutClip"><rect id="cutRect" x="600" y="340" width="400" height="303"/></clipPath>
+      <clipPath id="bowlClip"><ellipse cx="760" cy="513" rx="72" ry="10"/></clipPath>
+      <clipPath id="mcClip"><path d="M896 502h44l-4 84h-36z"/></clipPath>
+    </defs>
+    <g id="stScene"></g>
+  </svg>
+  <!-- cooking station: drawn in kitchen units over the stove (x 1000–1560, y 395–660) -->
+  <svg class="cook-station" id="cookStation" viewBox="1000 395 560 265" aria-hidden="true" hidden>
+    <defs>
+      <linearGradient id="ckSteel" x1="0" x2="1"><stop offset="0" stop-color="#9aa3aa"/><stop offset=".35" stop-color="#e3e8eb"/><stop offset=".55" stop-color="#f6f8f9"/><stop offset="1" stop-color="#a7b0b6"/></linearGradient>
+      <linearGradient id="ckWood" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#b47038"/></linearGradient>
+    </defs>
+    <rect x="1166" y="570" width="228" height="20" rx="3" fill="#2f2620"/>
+    <rect x="1166" y="570" width="228" height="3" fill="#4a3f36"/>
+    <rect x="1172" y="596" width="216" height="40" fill="#efe3c8"/>
+    <g id="cKnobs"></g>
+    <g id="cVessels"></g>
+    <ellipse cx="1500" cy="589" rx="42" ry="4" fill="#000" opacity=".18"/>
+    <ellipse cx="1500" cy="585" rx="40" ry="8" fill="#e3d6bb"/>
+    <ellipse cx="1500" cy="582" rx="40" ry="8" fill="#fbf6ea" stroke="#cdbb98" stroke-width="1.5"/>
+    <ellipse cx="1500" cy="582" rx="26" ry="5" fill="none" stroke="#e3d7bf" stroke-width="1.5"/>
+    <g id="cStack"></g><g id="cPlate"></g><g id="cSyrup"></g>
+    <g id="cBoard"></g>
+    <rect id="cBoardHit" x="1398" y="520" width="66" height="70" fill="transparent" style="pointer-events:all"/>
+    <rect id="cPlateHit" x="1452" y="530" width="96" height="66" fill="transparent" style="pointer-events:all;cursor:pointer;touch-action:none"/>
+    <rect id="cStream" x="0" y="0" width="5" height="0" rx="2.5" opacity="0"/>
+    <g id="cSrc" class="mv" style="opacity:0"></g>
+  </svg>
+  <div class="cook-overlay" id="cookOverlay" hidden></div>
+  <!-- the finished dish on the dining table -->
+  <svg class="table-dish" id="tableDish" viewBox="1600 500 240 130" aria-hidden="true" hidden></svg>
+
+
+  <div class="store" id="fridgeStore" role="group" aria-label="Fridge" hidden></div>
+  <div class="store" id="pantryStore" role="group" aria-label="Pantry" hidden></div>
+  <div class="counter-zone" id="counterZone"></div>
+  <p class="counter-hint" id="counterHint" hidden><span>Put the ingredients here</span></p>
+  <div class="counter-items" id="counterItems" role="group" aria-label="Prep counter"></div>
+  <section class="glist" id="ingList" aria-labelledby="listTitle" hidden>
+    <h2 id="listTitle" tabindex="-1">Ingredients</h2>
+    <p class="progress" id="listProgress" aria-live="polite"></p>
+    <p class="sec" id="secFridge">From the fridge</p>
+    <ul id="listFridge"></ul>
+    <p class="sec" id="secPantry">From the pantry</p>
+    <ul id="listPantry"></ul>
+  </section>
+</div>
+</div>
+<!-- ===== Prep HUD: order tickets, the task card and the results, on top of the view ===== -->
+<div class="prep-hud" id="prepHud" hidden>
+  <ol class="tickets" id="tickets" aria-label="Prep tasks"></ol>
+  <section class="task-card paper" id="taskCard" aria-labelledby="taskTitle">
+    <p class="task-step" id="taskStep">Task 1 of 1</p>
+    <h2 class="task-title" id="taskTitle" aria-live="polite">Prep</h2>
+    <p class="task-hint" id="taskHint"></p>
+    <p class="task-amount" id="taskAmount" hidden></p>
+    <div class="meter" id="taskMeter" role="progressbar" aria-labelledby="taskTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="meter-zone" id="meterZone" hidden></span><span class="meter-fill" id="meterFill"></span>
+    </div>
+    <p class="cta" id="actionBtn">Chop</p>
+    <p class="chef-line" id="chefLine" role="status" aria-live="polite"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4l7 6M27 4l-7 6" stroke="#e48a2a" stroke-width="5" stroke-linecap="round"/><circle cx="16" cy="18" r="12" fill="#e48a2a"/><ellipse cx="16" cy="23" rx="7" ry="5" fill="#f6eedc"/><circle cx="11.5" cy="16.5" r="2.4" fill="#2f4a2a"/><circle cx="20.5" cy="16.5" r="2.4" fill="#2f4a2a"/><circle cx="16" cy="21" r="1.4" fill="#d9736b"/></svg><span id="chefLineText"></span></p>
+  </section>
+  <section class="results paper" id="results" aria-labelledby="resultsTitle" hidden>
+    <h2 id="resultsTitle" tabindex="-1">Prep done!</h2>
+    <div class="stars" id="stars" role="img" aria-label="3 out of 3 stars"></div>
+    <p id="resultLine"></p>
+    <ul class="tips" id="resultTips" hidden></ul>
+    <p class="cta serve-line" id="serveLine" hidden>Tap the plate to serve it at the table</p>
+  </section>
+  <section class="tray paper" id="tray" aria-labelledby="trayTitle" hidden>
+    <h2 class="tray-title" id="trayTitle">On the counter</h2>
+    <div class="tray-grid" id="trayGrid"></div>
+  </section>
+</div>
+</div>
+</div>
+
+
+<!-- ===== Chef cat: explains what to do next ===== -->
+<div class="chef" id="chef">
+  <div class="bubble" id="chefBubble" role="status" aria-live="polite"><span class="who">Chef Cat</span><span id="chefText">Hi! I'm your kitchen helper. Let me grab the cookbook for you.</span></div>
+  <!--
+    CHARACTER ANCHOR (keep this the same in every scene / pose):
+    Chef Cat, a young orange house cat in a classic sitting pose (narrow chest, front legs straight down, round haunches), drawn in the kitchen's flat style:
+    smooth flat shapes, no outlines, no texture, only soft blurry tabby stripes.
+    Colors from the kitchen: warm orange fur, cream belly / muzzle / paws (like the fridge),
+    sage-green neckerchief (like the hood), cream chef hat with a brass band (like the handles).
+    Round head with tall pointed ears (pink inside), big round dark-green eyes with dark pupils and two shine spots,
+    small rosy nose, pursed "w" mouth, rosy cheeks. Long upright curved tail.
+  -->
+  <svg class="chef-cat" id="cat" viewBox="0 0 140 170" aria-hidden="true">
+    <defs>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <clipPath id="bodyClip"><path d="M54 96 C48 104 44 116 40 128 C30 134 26 150 32 160 Q34 164 40 164 L100 164 Q106 164 108 160 C114 150 110 134 100 128 C96 116 92 104 86 96 Z"/></clipPath>
+      <clipPath id="headClip"><ellipse cx="70" cy="72" rx="37" ry="31"/></clipPath>
+    </defs>
+    <!-- soft shadow on the floor -->
+    <ellipse cx="72" cy="166" rx="46" ry="4" fill="#000" opacity=".2"/>
+
+    <!-- tall curved tail (sways on its own) -->
+    <g class="tail">
+      <path d="M100 148 C124 146 128 122 121 100 C115 82 118 62 130 50" stroke="#f0892c" stroke-width="11" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <g class="breathe">
+      <!-- body -->
+      <path d="M54 96 C48 104 44 116 40 128 C30 134 26 150 32 160 Q34 164 40 164 L100 164 Q106 164 108 160 C114 150 110 134 100 128 C96 116 92 104 86 96 Z" fill="#f0892c"/>
+      <g clip-path="url(#bodyClip)">
+        <!-- round back haunches on each side -->
+        <ellipse cx="38" cy="148" rx="14" ry="16" fill="#e07a22"/>
+        <ellipse cx="102" cy="148" rx="14" ry="16" fill="#e07a22"/>
+        <g stroke="#b5521a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8" filter="url(#soft)">
+          <path d="M26 142 q8 -4 16 -2"/><path d="M28 154 q8 -3 14 0"/><path d="M114 142 q-8 -4 -16 -2"/><path d="M112 154 q-8 -3 -14 0"/>
+          <path d="M46 112 q4 2 8 1"/><path d="M94 112 q-4 2 -8 1"/>
+        </g>
+        <ellipse cx="70" cy="102" rx="30" ry="6" fill="#a8481a" opacity=".35" filter="url(#soft)"/>
+      </g>
+      <!-- cream chest running down between the front legs -->
+      <path d="M57 102 Q70 97 83 102 C85 120 80 142 70 156 C60 142 55 120 57 102 Z" fill="#fffaf2"/>
+      <!-- front legs, straight down, with cream paws -->
+      <rect x="48" y="118" width="14" height="44" rx="7" fill="#f0892c"/>
+      <ellipse cx="55" cy="161" rx="9.5" ry="5.5" fill="#fffaf2"/>
+      <g id="pawRest">
+        <rect x="78" y="118" width="14" height="44" rx="7" fill="#f0892c"/>
+        <ellipse cx="85" cy="161" rx="9.5" ry="5.5" fill="#fffaf2"/>
+      </g>
+
+      <!-- raised paw for waving (hidden until the cat waves), pink toe beans showing -->
+      <g class="paw-wave" id="pawWave">
+        <path d="M85 122 C94 114 102 106 108 98" stroke="#f0892c" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <ellipse cx="109" cy="94" rx="9.5" ry="8.5" fill="#fffaf2"/>
+        <ellipse cx="109" cy="97" rx="3.8" ry="2.8" fill="#f58ea4"/>
+        <circle cx="104.5" cy="90" r="1.7" fill="#f58ea4"/><circle cx="109" cy="88" r="1.7" fill="#f58ea4"/><circle cx="113.5" cy="90" r="1.7" fill="#f58ea4"/>
+      </g>
+
+      <!-- sage-green neckerchief -->
+      <path d="M44 97 Q70 104 96 97 L76 120 Q70 124 64 120 Z" fill="#4f7a46"/>
+      <ellipse cx="70" cy="101" rx="5" ry="3.5" fill="#3e6337"/>
+
+      <g class="head" id="catHead">
+        <!-- ears -->
+        <path d="M36 62 L36 24 L62 44 Z" fill="#f0892c" stroke="#f0892c" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M40 55 L40 33 L54 45 Z" fill="#f58ea4" stroke="#f58ea4" stroke-width="2" stroke-linejoin="round"/>
+        <g class="ear-r">
+          <path d="M104 62 L104 24 L78 44 Z" fill="#f0892c" stroke="#f0892c" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M100 55 L100 33 L86 45 Z" fill="#f58ea4" stroke="#f58ea4" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <!-- smooth cheek fluff -->
+        <path d="M37 72 Q32 77 34 83 Q31 88 38 90 Q42 94 50 92 Z" fill="#f0892c"/>
+        <path d="M103 72 Q108 77 106 83 Q109 88 102 90 Q98 94 90 92 Z" fill="#f0892c"/>
+        <!-- head -->
+        <ellipse cx="70" cy="72" rx="37" ry="31" fill="#f0892c"/>
+        <g clip-path="url(#headClip)">
+          <path d="M62 43 q1 6 0 10 M70 41 v12 M78 43 q-1 6 0 10" stroke="#b5521a" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8" filter="url(#soft)"/>
+          <path d="M34 66 q6 1 9 4 M106 66 q-6 1 -9 4" stroke="#b5521a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7" filter="url(#soft)"/>
+        </g>
+        <!-- cream muzzle -->
+        <path d="M70 72 C76 72 80 77 84 81 C92 85 90 100 70 101 C50 100 48 85 56 81 C60 77 64 72 70 72 Z" fill="#fffaf2"/>
+        <!-- big round eyes (blinking): dark green with dark pupils and two shine spots -->
+        <g id="eyesOpen">
+          <g class="eye">
+            <ellipse cx="55" cy="70" rx="8" ry="9" fill="#1e5a35"/><ellipse cx="56" cy="71" rx="4.6" ry="6.2" fill="#0b1f12"/>
+            <circle cx="52.4" cy="66.6" r="3" fill="#fff"/><circle cx="57.6" cy="74" r="1.4" fill="#fff" opacity=".85"/>
+          </g>
+          <g class="eye">
+            <ellipse cx="85" cy="70" rx="8" ry="9" fill="#1e5a35"/><ellipse cx="86" cy="71" rx="4.6" ry="6.2" fill="#0b1f12"/>
+            <circle cx="82.4" cy="66.6" r="3" fill="#fff"/><circle cx="87.6" cy="74" r="1.4" fill="#fff" opacity=".85"/>
+          </g>
+        </g>
+        <g class="eyes-happy" id="eyesHappy" stroke="#1f120a" stroke-width="3.2" fill="none" stroke-linecap="round">
+          <path d="M47 73 q8 -11 16 0"/><path d="M77 73 q8 -11 16 0"/>
+        </g>
+        <!-- rosy cheeks -->
+        <ellipse cx="45" cy="83" rx="4.5" ry="2.7" fill="#e8796a" opacity=".35"/><ellipse cx="95" cy="83" rx="4.5" ry="2.7" fill="#e8796a" opacity=".35"/>
+        <!-- nose + mouth (open for talking) -->
+        <path d="M66 83 Q70 82 74 83 L70 87.5 Z" fill="#e0705f" stroke="#e0705f" stroke-width="1.5" stroke-linejoin="round"/>
+        <path id="mouthClosed" d="M70 87.5 v2.5 M70 90 q-3 3 -6 1.5 M70 90 q3 3 6 1.5" stroke="#5a2d14" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <g class="mouth-open" id="mouthOpen">
+          <path d="M64 89 Q70 99 76 89 Z" fill="#6b3324"/>
+          <ellipse cx="70" cy="94" rx="3" ry="1.8" fill="#e8838b"/>
+        </g>
+        <!-- whiskers -->
+        <g stroke="#fffaf2" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".9">
+          <path d="M53 87 Q37 83 22 85"/><path d="M53 90 Q38 91 24 96"/>
+          <path d="M87 87 Q103 83 118 85"/><path d="M87 90 Q102 91 116 96"/>
+        </g>
+        <!-- cream chef hat with a brass band -->
+        <g class="hat" id="hat">
+          <ellipse cx="70" cy="46" rx="22" ry="4" fill="#c9692a" opacity=".3" filter="url(#soft)"/>
+          <g fill="#fffaf2">
+            <circle cx="55" cy="26" r="13"/><circle cx="85" cy="26" r="13"/><circle cx="70" cy="17" r="15"/>
+            <rect x="50" y="26" width="40" height="18" rx="3"/>
+          </g>
+          <path d="M60 30 v9 M70 30 v9 M80 30 v9" stroke="#dcc7a0" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="50" y="39" width="40" height="7" rx="2" fill="#b8862e"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<!-- ===== The floating cookbook: lifts off the counter and opens like a real book ===== -->
+<div class="stage" id="bookLayer" hidden>
+  <div class="flight" id="flight">
+    <div class="bob" id="bob">
+      <div class="shift">
+        <div class="book" id="book" role="dialog" aria-modal="true" aria-label="Cookbook">
+          <button class="book-close" type="button" id="closeBook" aria-label="Close the cookbook">✕</button>
+          <div class="back leather"></div>
+
+          <!-- RIGHT PAGE: add your own recipe by typing / pasting it, or attaching a file -->
+          <section class="page right" style="inset:0" id="addPage">
+            <h2 class="page-title reveal" style="--i:0">Add your own</h2>
+            <p class="page-sub reveal" style="--i:0">Type it, paste it, or attach a file.</p>
+            <div class="reveal" style="--i:1">
+              <label class="write-label" for="recipeText">Recipe</label>
+              <textarea class="write" id="recipeText" spellcheck="true" aria-describedby="boxStatus"
+                placeholder="Grandma's Banana Bread&#10;3 ripe bananas, 2 cups flour…&#10;1. Heat the oven to 350°F"></textarea>
+              <div class="row">
+                <label class="attach" for="fileInput">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10.5 4.5 5.4 9.6a1.6 1.6 0 0 0 2.3 2.3l5.4-5.4a3 3 0 0 0-4.3-4.3L3.4 7.6a4.4 4.4 0 0 0 6.2 6.2L13 10.4"/></svg>
+                  Attach file
+                  <input class="visually-hidden" type="file" id="fileInput" aria-describedby="boxStatus" accept=".pdf,.txt,.doc,.docx,application/pdf,text/plain">
+                </label>
+                <button class="btn add" type="button" id="addBtn">Add recipe</button>
+              </div>
+              <div class="note-line">
+                <span class="file-chip" id="fileChip" hidden><span id="fileName"></span><button type="button" id="removeFile" aria-label="Remove the attached file">✕</button></span>
+                <p class="note" id="boxStatus" aria-live="polite">PDF, Word or text file</p>
+              </div>
+            </div>
+            <div class="start-area reveal" style="--i:2">
+              <p class="status" id="bookStatus" aria-live="polite">Choose a recipe on the left.</p>
+              <button class="btn start" type="button" id="startBtn" disabled>Start cooking</button>
+            </div>
+          </section>
+
+          <!-- FRONT COVER: click it to open. Its back side is the LEFT PAGE (recipes). -->
+          <div class="cover" id="cover" tabindex="0" role="button" aria-label="Open the cookbook">
+            <div class="face front leather">
+              <span class="corner tr"></span><span class="corner br"></span>
+              <p class="cover-title">Recipes</p>
+              <div class="cover-band"></div>
+              <p class="cover-sub">Recipe Simulator</p>
+              <span class="cover-hint">Click to open</span>
+            </div>
+            <div class="face back-of-cover leather">
+              <section class="page left">
+                <h2 class="page-title reveal" style="--i:0" id="recipesTitle" tabindex="-1">Recipes</h2>
+                <p class="page-sub reveal" style="--i:0">Pick one to practice.</p>
+                <div class="rlist reveal" style="--i:1" id="recipeList"></div>
+                <nav class="page-nav" id="pageNav" aria-label="Recipe pages" hidden>
+                  <button type="button" class="pg" id="pgPrev">‹ Back</button><span class="pg-num" id="pgNum">Page 1 of 1</span><button type="button" class="pg" id="pgNext">Next ›</button>
+                </nav>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/cookbook.js"></script>
+<script src="js/groceries.js"></script>
+<script src="js/gather.js"></script>
+<script src="js/prep-plan.js"></script>
+<script src="js/prep.js"></script>
+<script src="js/cook-plan.js"></script>
+<script src="js/cook.js"></script>
+<script src="js/gestures.js"></script>
+<script src="js/chef.js"></script>
+</body>
+</html>
