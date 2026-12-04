@@ -339,8 +339,8 @@ function pourDown() {
   var last = performance.now();
   (function tick(now) {
     if (!t.pouring) return;
-    var dt = Math.min(.05, (now - last) / 1000); last = now;
-    t.level = Math.min(1, t.level + dt * .6);
+    now = performance.now(); var dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now;   // steady speed even on slow frames
+    t.level = Math.min(1, t.level + dt * .8);
     var h = 84 * t.level;
     $("mcFill").setAttribute("height", h); $("mcFill").setAttribute("y", 586 - h);
     var s = $("stream"); s.setAttribute("opacity", 1); s.setAttribute("y", 452); s.setAttribute("height", Math.max(0, 586 - h - 452));
@@ -360,21 +360,21 @@ function pourUp() {
   // tip the cup into the bowl
   t.busy = true;
   anim($("mcup"), [{ transform: "none" }, { transform: "translate(-96px,-40px) rotate(-100deg)", offset: .5 }, { transform: "translate(-96px,-40px) rotate(-100deg)", offset: .7 }, { transform: "none" }],
-    { duration: 700, easing: EASE_MOVE });
+    { duration: 560, easing: EASE_MOVE });
   setTimeout(function () {
     if (prep.task !== t) return;
     prep.bowlColors.push(t.fillColor);
     var a = prep.bowlColors.length * 1.7;
     addSvg($("blobs"), '<ellipse cx="' + (760 + Math.cos(a) * 30) + '" cy="' + (515 + Math.sin(a) * 4) + '" rx="22" ry="6" fill="' + t.fillColor + '"/>');
     $("mcFill").setAttribute("height", 0);
-  }, reduceMotion ? 0 : 350);
+  }, reduceMotion ? 0 : 280);
   setTimeout(function () {
     if (prep.task !== t) return;
     t.busy = false;
     t.pour++;
     if (t.pour >= t.items.length) { setMeter(1); completeTask(t); }
     else startPourItem(t);
-  }, reduceMotion ? 0 : 750);
+  }, reduceMotion ? 0 : 600);
 }
 
 // ---------- finishing a task ----------

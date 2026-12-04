@@ -131,7 +131,7 @@ function buildCookPlan(recipe, tray) {
       }
       if (/\b(simmer|reduce)\b/i.test(s) && heatL && !lidOn) {
         lidOn = true;
-        out.push({ t: "knob", v: "L", level: 1, title: "Turn the heat down to low" }, { t: "lid", v: "L", secs: 16, title: "Cover and simmer", real: minutes(s) }, { t: "wait", v: "L", title: "Let it finish simmering" });
+        out.push({ t: "knob", v: "L", level: 1, title: "Turn the heat down to low" }, { t: "lid", v: "L", secs: 8, title: "Cover and simmer", real: minutes(s) }, { t: "wait", v: "L", title: "Let it finish simmering" });
       }
     });
   });

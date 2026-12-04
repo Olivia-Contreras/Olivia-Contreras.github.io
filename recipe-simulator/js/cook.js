@@ -319,8 +319,8 @@ function drawPastaSticks(v) {
 
 // ---------- flipping foods: pancakes, tortillas, chicken ----------
 var FLIP = {
-  pancake: { secs: 1.6, keep: 3.5, burn: 3, per: 2, raw: "#f1dba0", done: "#c98a3a", rx: 20, ry: 7 },
-  tortilla: { secs: 1.8, keep: 3, burn: 3, per: 2, raw: "#efdcae", done: "#e2be7c", rx: 23, ry: 8 },
+  pancake: { secs: 1.3, keep: 3.5, burn: 3, per: 2, raw: "#f1dba0", done: "#c98a3a", rx: 20, ry: 7 },
+  tortilla: { secs: 1.4, keep: 3, burn: 3, per: 2, raw: "#efdcae", done: "#e2be7c", rx: 23, ry: 8 },
   chicken: { secs: 8, keep: 6, burn: 5, per: 2, raw: "#efb0a0", done: "#c98a46", rx: 19, ry: 7 }
 };
 function freeSlot(v, kind) {
@@ -776,7 +776,7 @@ function holdStart(v2) {
   if (s.t === "batch") { hold.slot = addFlip(v, "pancake", .25); }
   (function tick(now) {
     if (!hold) return;
-    var dt = Math.min(.05, (now - hold.last) / 1000); hold.last = now;
+    now = performance.now(); var dt = Math.max(0, Math.min(.1, (now - hold.last) / 1000)); hold.last = now;
     hold.level = Math.min(1.05, hold.level + dt * (s.t === "batch" ? .9 : .6));
     if (s.t === "pour") v.oil = hold.level > .1 ? 1 : 0;
     if (s.t === "water") v.water = clamp(hold.level, 0, 1);
@@ -820,7 +820,7 @@ function drawSyrup(level) {
 }
 
 // ---------- the steps ----------
-function hotEnough(v, s) { return v.type === "pot" && v.water ? v.boiling : v.temp >= .45; }
+function hotEnough(v, s) { return v.type === "pot" && v.water ? v.boiling : v.liquid ? true : v.temp >= .45; }   // stirring into a sauce needs no extra heat
 var STEPS = {
   knob: {
     label: function (s) { return "Tap the " + vName(cook.vessels[s.v]) + " knob until it says " + LEVELS[s.level]; },
